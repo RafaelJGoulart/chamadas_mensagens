@@ -52,8 +52,8 @@ raiz.
 |---|---|---|
 | 0 | Plano e decisões | concluída |
 | 1 | Scaffold, tokens, tema, AppShell, componentes base, `/design-system`, API de saúde/CSRF | concluída |
-| 2 | Biblioteca completa (formulários, tabelas, modais, produto) | pendente |
-| 3 | API de alunos + tela piloto `/app/alunos` | pendente |
+| 2 | Biblioteca completa (formulários, tabelas, modais, produto) | concluída |
+| 3 | API de alunos + tela piloto `/app/alunos` | próxima |
 | 4 | Demais telas, uma por commit | pendente |
 | 5 | React na raiz, remoção do Jinja e do JS antigo, README | pendente |
 
@@ -63,16 +63,24 @@ raiz.
 frontend/
 ├── scripts/gerar-icones.mjs     # SVGs oficiais -> icones.tsx
 ├── src/
-│   ├── app/providers.tsx        # TanStack Query
-│   ├── components/base/         # Button, Icon, Badge, Alert
-│   ├── components/form/         # Field, Input, Select, Textarea
-│   ├── components/layout/       # AppShell, PageHeader, Card, EmptyState
-│   ├── hooks/                   # useTheme, useApi
+│   ├── app/providers.tsx        # TanStack Query + Toast
+│   ├── components/base/         # Button, IconButton, Icon, Badge, Alert, Toast
+│   ├── components/form/         # Field, Input, Select, Textarea, Checkbox, Radio, Toggle
+│   ├── components/layout/       # AppShell, PageHeader, Card, EmptyState, DataTable,
+│   │                            # Tabs, Modal, ConfirmDialog
+│   ├── components/product/      # SearchBar, MonthYearFilter, RowActions, AttendanceMenu,
+│   │                            # AttendanceMatrix, AttendanceForm, ProgressBar, ClassCard,
+│   │                            # WhatsAppModal
+│   ├── hooks/                   # useTheme, useApi, useTableFilter, useToast
 │   ├── lib/api.ts               # fetch + CSRF + erros
 │   ├── pages/                   # Inicio, DesignSystem, NaoEncontrada
-│   └── styles/                  # fonts, tokens, base
+│   ├── styles/                  # fonts, tokens, base
+│   └── types/models.ts          # tipos do domínio
 └── vite.config.ts               # base /app + proxy para o Flask
 ```
+
+Cada componente tem seu CSS Module ao lado e é reexportado pelo `index.ts`
+da pasta.
 
 ## API atual (Fase 1)
 

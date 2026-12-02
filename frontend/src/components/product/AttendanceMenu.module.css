@@ -1,0 +1,56 @@
+.grupo {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-2);
+  border-radius: var(--r-md);
+  max-width: 100%;
+}
+
+.opcao {
+  height: 30px;
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-2);
+  font: 600 0.8125rem var(--font);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.sm .opcao {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 0.75rem;
+}
+
+.opcao:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.opcao:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.opcao:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.presente {
+  background: var(--ok);
+  color: var(--on-brand);
+}
+
+.falta {
+  background: var(--err);
+  color: #fff;
+}
+
+.reposicao {
+  background: var(--info);
+  color: #fff;
+}
