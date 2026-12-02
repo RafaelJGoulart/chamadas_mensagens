@@ -1,0 +1,41 @@
+"""API JSON consumida pelo SPA em React.
+
+Camada fina: as regras de negócio continuam nos services e nas rotas atuais.
+Nesta fase expõe apenas saúde, CSRF e opções estáticas.
+"""
+from datetime import date
+
+from flask import Blueprint, jsonify
+
+from models import DIAS_SEMANA, STATUS_ALUNO
+from services.estatisticas import MESES
+from services.seguranca import token_csrf
+
+api_bp = Blueprint("api", __name__, url_prefix="/api")
+
+VERSAO = "0.1.0"
+
+
+@api_bp.route("/health")
+def health():
+    return jsonify({"ok": True, "versao": VERSAO})
+
+
+@api_bp.route("/csrf")
+def csrf():
+    """Cria a sessão (cookie same-origin) e devolve o token para o SPA."""
+    return jsonify({"csrf_token": token_csrf()})
+
+
+@api_bp.route("/opcoes")
+def opcoes():
+    hoje = date.today()
+    return jsonify(
+        {
+            "dias_semana": list(DIAS_SEMANA),
+            "meses": [{"valor": i + 1, "nome": nome} for i, nome in enumerate(MESES)],
+            "status_aluno": list(STATUS_ALUNO),
+            "ano_atual": hoje.year,
+            "mes_atual": hoje.month,
+        }
+    )
