@@ -23,10 +23,11 @@ export function InicioPage() {
       />
 
       <div className={styles.grade}>
-        <Alert variant="info" title="Fase 2 concluída">
-          Biblioteca de componentes pronta e documentada em{" "}
-          <Link to="/design-system">Design system</Link>. Nenhuma tela de
-          negócio foi migrada ainda.
+        <Alert variant="info" title="Fase 3 concluída">
+          A tela de{" "}
+          <Link to="/alunos">alunos</Link> já funciona no React, com busca,
+          cadastro, edição e exclusão. As demais telas continuam na interface
+          antiga.
         </Alert>
 
         <Card title="Conexão com o Flask">
@@ -47,8 +48,8 @@ export function InicioPage() {
 
         <Card title="Próximos passos">
           <ol className={styles.lista}>
-            <li>Tela de alunos como piloto, com API JSON (Fase 3).</li>
-            <li>Demais telas, uma por vez, mantendo o sistema no ar.</li>
+            <li>Turmas e matrículas, uma tela por vez (Fase 4).</li>
+            <li>Chamadas, relatórios e importação.</li>
             <li>React na raiz e remoção da interface antiga (Fase 5).</li>
           </ol>
         </Card>

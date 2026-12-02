@@ -3,6 +3,8 @@ import { AppShell } from "./components/layout/AppShell";
 import { DesignSystemPage } from "./pages/DesignSystem";
 import { InicioPage } from "./pages/Inicio";
 import { NaoEncontradaPage } from "./pages/NaoEncontrada";
+import { FormularioAlunoPage } from "./pages/Alunos/FormularioAluno";
+import { ListarAlunosPage } from "./pages/Alunos/ListarAlunos";
 
 const router = createBrowserRouter(
   [
@@ -11,6 +13,9 @@ const router = createBrowserRouter(
       element: <AppShell />,
       children: [
         { index: true, element: <InicioPage /> },
+        { path: "alunos", element: <ListarAlunosPage /> },
+        { path: "alunos/novo", element: <FormularioAlunoPage /> },
+        { path: "alunos/:id/editar", element: <FormularioAlunoPage /> },
         { path: "design-system", element: <DesignSystemPage /> },
         { path: "*", element: <NaoEncontradaPage /> },
       ],

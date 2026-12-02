@@ -8,6 +8,28 @@ export interface AlunoResumo {
   flag_coordenacao?: boolean;
 }
 
+export interface Aluno {
+  id: number;
+  nome: string;
+  telefone: string | null;
+  celular: string | null;
+  comercial: string | null;
+  responsavel: string | null;
+  status: "ativo" | "inativo";
+  flag_coordenacao: boolean;
+  data_matricula: string | null;
+}
+
+export interface TurmaOpcao {
+  id: number;
+  nome: string;
+  dia_semana: string;
+  horario_inicio: string | null;
+  horario_fim: string | null;
+  ativa: boolean;
+  curso: { id: number; nome: string } | null;
+}
+
 export interface ChamadaResumo {
   id: number;
   data: string; // YYYY-MM-DD
