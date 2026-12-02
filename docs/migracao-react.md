@@ -53,8 +53,8 @@ raiz.
 | 0 | Plano e decisões | concluída |
 | 1 | Scaffold, tokens, tema, AppShell, componentes base, `/design-system`, API de saúde/CSRF | concluída |
 | 2 | Biblioteca completa (formulários, tabelas, modais, produto) | concluída |
-| 3 | API de alunos + tela piloto `/app/alunos` | próxima |
-| 4 | Demais telas, uma por commit | pendente |
+| 3 | API de alunos + tela piloto `/app/alunos` | concluída |
+| 4 | Demais telas, uma por commit | próxima |
 | 5 | React na raiz, remoção do Jinja e do JS antigo, README | pendente |
 
 ## Estrutura do front-end
@@ -73,7 +73,7 @@ frontend/
 │   │                            # WhatsAppModal
 │   ├── hooks/                   # useTheme, useApi, useTableFilter, useToast
 │   ├── lib/api.ts               # fetch + CSRF + erros
-│   ├── pages/                   # Inicio, DesignSystem, NaoEncontrada
+│   ├── pages/                   # Inicio, DesignSystem, NaoEncontrada, Alunos/
 │   ├── styles/                  # fonts, tokens, base
 │   └── types/models.ts          # tipos do domínio
 └── vite.config.ts               # base /app + proxy para o Flask
@@ -82,13 +82,19 @@ frontend/
 Cada componente tem seu CSS Module ao lado e é reexportado pelo `index.ts`
 da pasta.
 
-## API atual (Fase 1)
+## API atual
 
 | Método | Rota | Retorno |
 |---|---|---|
 | GET | `/api/health` | `{ ok, versao }` |
 | GET | `/api/csrf` | `{ csrf_token }` |
 | GET | `/api/opcoes` | dias, meses, status e ano/mês atuais |
+| GET | `/api/alunos?q=` | lista de alunos (busca sem acento) |
+| GET | `/api/alunos/<id>` | aluno ou 404 |
+| POST | `/api/alunos` | cria aluno; aceita `turma_id` para matricular |
+| PATCH | `/api/alunos/<id>` | atualiza os campos enviados |
+| DELETE | `/api/alunos/<id>` | remove aluno e vínculos |
+| GET | `/api/turmas?ativa=1` | turmas para seletores (somente leitura) |
 
-As rotas de negócio entram na Fase 3, sempre chamando os mesmos serviços das
-rotas Jinja.
+As rotas de negócio chamam os mesmos serviços e validadores das rotas Jinja
+(`services/validacao.py` e `services/alunos.py`), para não duplicar regra.
