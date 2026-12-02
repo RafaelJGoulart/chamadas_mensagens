@@ -1,0 +1,35 @@
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-1);
+  overflow: hidden;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s4) var(--s5);
+  border-bottom: 1px solid var(--border);
+}
+
+.titulo {
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.acao {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.corpo {
+  padding: var(--s5);
+}
+
+.flush .corpo {
+  padding: 0;
+}
