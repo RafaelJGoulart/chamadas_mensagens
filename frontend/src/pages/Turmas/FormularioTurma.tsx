@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert } from "../../components/base/Alert";
 import { Button } from "../../components/base/Button";
@@ -204,8 +204,8 @@ export function FormularioTurmaPage() {
           {semCursos ? (
             <Alert variant="warning" title="Nenhum curso cadastrado">
               Toda turma pertence a um curso.{" "}
-              <a href="/cursos/novo">Cadastre um curso</a> na interface antiga
-              antes de criar turmas.
+              <Link to="/cursos/novo">Cadastre um curso</Link> antes de criar
+              turmas.
             </Alert>
           ) : null}
 

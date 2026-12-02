@@ -24,8 +24,9 @@ export function InicioPage() {
 
       <div className={styles.grade}>
         <Alert variant="info" title="Fase 4 em andamento">
-          As telas de <Link to="/alunos">alunos</Link> e{" "}
-          <Link to="/turmas">turmas</Link> já funcionam no React. As demais
+          As telas de <Link to="/alunos">alunos</Link>,{" "}
+          <Link to="/turmas">turmas</Link> e{" "}
+          <Link to="/cursos">cursos</Link> já funcionam no React. As demais
           continuam na interface antiga.
         </Alert>
 
@@ -47,7 +48,7 @@ export function InicioPage() {
 
         <Card title="Próximos passos">
           <ol className={styles.lista}>
-            <li>Matrículas e cursos, uma tela por vez.</li>
+            <li>Matrículas, uma tela por vez.</li>
             <li>Chamadas, relatórios e importação.</li>
             <li>React na raiz e remoção da interface antiga (Fase 5).</li>
           </ol>

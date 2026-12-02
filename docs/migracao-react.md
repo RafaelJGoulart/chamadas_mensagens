@@ -54,7 +54,7 @@ raiz.
 | 1 | Scaffold, tokens, tema, AppShell, componentes base, `/design-system`, API de saúde/CSRF | concluída |
 | 2 | Biblioteca completa (formulários, tabelas, modais, produto) | concluída |
 | 3 | API de alunos + tela piloto `/app/alunos` | concluída |
-| 4 | Demais telas, uma por commit | em andamento (turmas concluída) |
+| 4 | Demais telas, uma por commit | em andamento (alunos, turmas e cursos concluídas) |
 | 5 | React na raiz, remoção do Jinja e do JS antigo, README | pendente |
 
 ## Estrutura do front-end
@@ -73,7 +73,7 @@ frontend/
 │   │                            # WhatsAppModal
 │   ├── hooks/                   # useTheme, useApi, useTableFilter, useToast
 │   ├── lib/api.ts               # fetch + CSRF + erros
-│   ├── pages/                   # Inicio, DesignSystem, NaoEncontrada, Alunos/, Turmas/
+│   ├── pages/                   # Inicio, DesignSystem, NaoEncontrada, Alunos/, Turmas/, Cursos/
 │   ├── styles/                  # fonts, tokens, base
 │   └── types/models.ts          # tipos do domínio
 └── vite.config.ts               # base /app + proxy para o Flask
@@ -94,7 +94,11 @@ da pasta.
 | POST | `/api/alunos` | cria aluno; aceita `turma_id` para matricular |
 | PATCH | `/api/alunos/<id>` | atualiza os campos enviados |
 | DELETE | `/api/alunos/<id>` | remove aluno e vínculos |
-| GET | `/api/cursos` | cursos para seletores (somente leitura) |
+| GET | `/api/cursos` | lista de cursos, com nº de turmas |
+| GET | `/api/cursos/<id>` | curso ou 404 |
+| POST | `/api/cursos` | cria curso (com matéria Neutra) |
+| PATCH | `/api/cursos/<id>` | atualiza os campos enviados |
+| DELETE | `/api/cursos/<id>` | remove curso e vínculos |
 | GET | `/api/turmas?ativa=1` | lista de turmas, com curso e nº de alunos |
 | GET | `/api/turmas/<id>` | turma ou 404 |
 | POST | `/api/turmas` | cria turma |
@@ -102,8 +106,8 @@ da pasta.
 | DELETE | `/api/turmas/<id>` | remove turma e vínculos |
 
 As rotas de negócio chamam os mesmos serviços e validadores das rotas Jinja
-(`services/validacao.py`, `services/alunos.py` e `services/turmas.py`), para
-não duplicar regra.
+(`services/validacao.py`, `services/alunos.py`, `services/turmas.py` e
+`services/cursos.py`), para não duplicar regra.
 
 Regra preservada: ao trocar o curso de uma turma, as chamadas antigas migram
 para a matéria "Neutra" do curso de destino. Se houver mais de uma chamada na

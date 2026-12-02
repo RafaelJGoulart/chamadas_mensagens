@@ -1,0 +1,60 @@
+.barra {
+  padding: var(--s4) var(--s5);
+  border-bottom: 1px solid var(--border);
+}
+
+.erro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding: var(--s5);
+}
+
+.nome {
+  font-weight: 600;
+}
+
+.descricao {
+  display: inline-block;
+  max-width: 46ch;
+  color: var(--text-2);
+}
+
+.traco {
+  color: var(--text-3);
+}
+
+.carregando {
+  color: var(--text-3);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+}
+
+.dica {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.acoesFormulario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  padding-top: var(--s2);
+}
+
+@media (max-width: 640px) {
+  .barra {
+    padding: var(--s3) var(--s4);
+  }
+
+  .erro {
+    padding: var(--s4);
+  }
+}

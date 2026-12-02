@@ -3,12 +3,11 @@ from datetime import datetime
 
 from extensions import db
 from models import Chamada, Curso, Turma
+from services.cursos import cursos_ordenados
 from services.materias import garantir_materia_neutra
 from services.validacao import validar_turma
 
-
-def cursos_ordenados():
-    return Curso.query.order_by(Curso.nome).all()
+__all__ = ["cursos_ordenados", "parse_hora", "salvar_turma"]
 
 
 def parse_hora(valor):

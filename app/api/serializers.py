@@ -26,6 +26,7 @@ def curso_json(curso):
         "id": curso.id,
         "nome": curso.nome,
         "descricao": curso.descricao,
+        "turmas": curso.turmas.count(),
     }
 
 

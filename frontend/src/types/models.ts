@@ -26,6 +26,10 @@ export interface CursoOpcao {
   descricao: string | null;
 }
 
+export interface Curso extends CursoOpcao {
+  turmas: number;
+}
+
 export interface TurmaOpcao {
   id: number;
   nome: string;
