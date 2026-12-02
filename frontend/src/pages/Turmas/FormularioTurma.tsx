@@ -122,13 +122,13 @@ export function FormularioTurmaPage() {
 
   const listaCursos = cursos.data?.cursos ?? [];
   const dias = opcoes.data?.dias_semana ?? [];
-  const semCursos = !cursos.isPending && listaCursos.length === 0;
-  const semDias = !opcoes.isPending && dias.length === 0;
+  const semCursos = cursos.isSuccess && listaCursos.length === 0;
+  const semDias = opcoes.isSuccess && dias.length === 0;
   const podeSalvar =
+    cursos.isSuccess &&
+    opcoes.isSuccess &&
     !semCursos &&
     !semDias &&
-    !cursos.isPending &&
-    !opcoes.isPending &&
     !salvar.isPending;
 
   const titulo = editando ? "Editar turma" : "Nova turma";
