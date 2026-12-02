@@ -20,6 +20,12 @@ export interface Aluno {
   data_matricula: string | null;
 }
 
+export interface CursoOpcao {
+  id: number;
+  nome: string;
+  descricao: string | null;
+}
+
 export interface TurmaOpcao {
   id: number;
   nome: string;
@@ -27,7 +33,8 @@ export interface TurmaOpcao {
   horario_inicio: string | null;
   horario_fim: string | null;
   ativa: boolean;
-  curso: { id: number; nome: string } | null;
+  alunos?: number;
+  curso: CursoOpcao | null;
 }
 
 export interface ChamadaResumo {

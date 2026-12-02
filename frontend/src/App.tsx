@@ -5,6 +5,8 @@ import { InicioPage } from "./pages/Inicio";
 import { NaoEncontradaPage } from "./pages/NaoEncontrada";
 import { FormularioAlunoPage } from "./pages/Alunos/FormularioAluno";
 import { ListarAlunosPage } from "./pages/Alunos/ListarAlunos";
+import { FormularioTurmaPage } from "./pages/Turmas/FormularioTurma";
+import { ListarTurmasPage } from "./pages/Turmas/ListarTurmas";
 
 const router = createBrowserRouter(
   [
@@ -16,6 +18,9 @@ const router = createBrowserRouter(
         { path: "alunos", element: <ListarAlunosPage /> },
         { path: "alunos/novo", element: <FormularioAlunoPage /> },
         { path: "alunos/:id/editar", element: <FormularioAlunoPage /> },
+        { path: "turmas", element: <ListarTurmasPage /> },
+        { path: "turmas/nova", element: <FormularioTurmaPage /> },
+        { path: "turmas/:id/editar", element: <FormularioTurmaPage /> },
         { path: "design-system", element: <DesignSystemPage /> },
         { path: "*", element: <NaoEncontradaPage /> },
       ],
