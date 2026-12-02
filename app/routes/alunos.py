@@ -3,7 +3,8 @@ from datetime import datetime
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from extensions import db
-from models import AUSENTE, Aluno, Chamada, Matricula, Presenca, Turma
+from models import Aluno
+from services.alunos import matricular_em_turma, turmas_ativas
 from services.validacao import normalizar_busca, validar_aluno
 
 alunos_bp = Blueprint("alunos", __name__)
@@ -111,39 +112,19 @@ def _preencher_com_form(aluno):
 
 
 def _turmas_ativas():
-    return Turma.query.filter_by(ativa=True).order_by(Turma.nome).all()
+    return turmas_ativas()
 
 
 def _matricular_em_turma(aluno, turma_id):
     """Matricula o aluno recém-criado e lança ausência nas chamadas passadas."""
-    try:
-        turma_id = int(turma_id or 0)
-    except (TypeError, ValueError):
+    resultado = matricular_em_turma(aluno, turma_id)
+    if resultado is None:
         return
-    turma = db.session.get(Turma, turma_id)
-    if turma is None or not turma.ativa:
-        return
-    matricula = Matricula(
-        aluno_id=aluno.id,
-        turma_id=turma.id,
-        data_inicio=datetime.now().date(),
-        ativa=True,
-    )
-    db.session.add(matricula)
-    chamadas = Chamada.query.filter_by(turma_id=turma.id).all()
-    for chamada in chamadas:
-        db.session.add(
-            Presenca(
-                chamada_id=chamada.id,
-                aluno_id=aluno.id,
-                estado=AUSENTE,
-            )
-        )
-    db.session.commit()
-    if chamadas:
+    turma, total_chamadas = resultado
+    if total_chamadas:
         flash(
             f"Aluno matriculado em '{turma.nome}' com ausência nas "
-            f"{len(chamadas)} chamada(s) anteriores.",
+            f"{total_chamadas} chamada(s) anteriores.",
             "info",
         )
     else:
