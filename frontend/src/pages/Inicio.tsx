@@ -23,11 +23,10 @@ export function InicioPage() {
       />
 
       <div className={styles.grade}>
-        <Alert variant="info" title="Fase 3 concluída">
-          A tela de{" "}
-          <Link to="/alunos">alunos</Link> já funciona no React, com busca,
-          cadastro, edição e exclusão. As demais telas continuam na interface
-          antiga.
+        <Alert variant="info" title="Fase 4 em andamento">
+          As telas de <Link to="/alunos">alunos</Link> e{" "}
+          <Link to="/turmas">turmas</Link> já funcionam no React. As demais
+          continuam na interface antiga.
         </Alert>
 
         <Card title="Conexão com o Flask">
@@ -48,7 +47,7 @@ export function InicioPage() {
 
         <Card title="Próximos passos">
           <ol className={styles.lista}>
-            <li>Turmas e matrículas, uma tela por vez (Fase 4).</li>
+            <li>Matrículas e cursos, uma tela por vez.</li>
             <li>Chamadas, relatórios e importação.</li>
             <li>React na raiz e remoção da interface antiga (Fase 5).</li>
           </ol>
