@@ -1,0 +1,86 @@
+# Migração do front-end para React
+
+O Flask continua sendo o servidor e a fonte das regras de negócio. O React
+assume as telas aos poucos; a interface Jinja continua funcionando até a tela
+equivalente estar pronta.
+
+## Decisões
+
+| Tema | Decisão |
+|---|---|
+| Linguagem | TypeScript |
+| Build | Vite + React + React Router + TanStack Query |
+| Estilo | Tokens em CSS variables + CSS Modules, sem biblioteca de UI |
+| Tema | Claro por padrão, alternável, preferência salva |
+| Fonte | Figtree self-hosted (`src/assets/fonts`) |
+| Ícones | Gerados de `app/static/icons` (`npm run icones`) |
+| Login | Não existe; usuário único local |
+| Presença | 3 estados: frequente, ausente, reposição |
+| JSON | `snake_case` |
+| CSRF | Cookie de sessão same-origin + cabeçalho `X-CSRF-Token` |
+| URLs | SPA em `/app` durante a migração; Jinja na raiz |
+| Build | Não versionado; gerado em `frontend/dist` |
+
+## Como rodar
+
+Desenvolvimento (dois processos):
+
+```bat
+python app\app.py
+cd frontend
+npm.cmd run dev
+```
+
+O Vite abre em `http://localhost:5173/app/` e repassa `/api` e
+`/relatorio.pdf` para o Flask em `127.0.0.1:5000`.
+
+Produção local (um processo):
+
+```bat
+cd frontend
+npm.cmd run build
+cd ..
+python app\app.py
+```
+
+O Flask serve o build em `http://127.0.0.1:5000/app/` e a interface antiga na
+raiz.
+
+## Fases
+
+| Fase | Entrega | Situação |
+|---|---|---|
+| 0 | Plano e decisões | concluída |
+| 1 | Scaffold, tokens, tema, AppShell, componentes base, `/design-system`, API de saúde/CSRF | concluída |
+| 2 | Biblioteca completa (formulários, tabelas, modais, produto) | pendente |
+| 3 | API de alunos + tela piloto `/app/alunos` | pendente |
+| 4 | Demais telas, uma por commit | pendente |
+| 5 | React na raiz, remoção do Jinja e do JS antigo, README | pendente |
+
+## Estrutura do front-end
+
+```
+frontend/
+├── scripts/gerar-icones.mjs     # SVGs oficiais -> icones.tsx
+├── src/
+│   ├── app/providers.tsx        # TanStack Query
+│   ├── components/base/         # Button, Icon, Badge, Alert
+│   ├── components/form/         # Field, Input, Select, Textarea
+│   ├── components/layout/       # AppShell, PageHeader, Card, EmptyState
+│   ├── hooks/                   # useTheme, useApi
+│   ├── lib/api.ts               # fetch + CSRF + erros
+│   ├── pages/                   # Inicio, DesignSystem, NaoEncontrada
+│   └── styles/                  # fonts, tokens, base
+└── vite.config.ts               # base /app + proxy para o Flask
+```
+
+## API atual (Fase 1)
+
+| Método | Rota | Retorno |
+|---|---|---|
+| GET | `/api/health` | `{ ok, versao }` |
+| GET | `/api/csrf` | `{ csrf_token }` |
+| GET | `/api/opcoes` | dias, meses, status e ano/mês atuais |
+
+As rotas de negócio entram na Fase 3, sempre chamando os mesmos serviços das
+rotas Jinja.
