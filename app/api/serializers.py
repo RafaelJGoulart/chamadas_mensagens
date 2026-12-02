@@ -1,6 +1,10 @@
 """Serializadores explícitos da API (não expõem o modelo inteiro)."""
 
 
+def _hora(valor):
+    return valor.strftime("%H:%M") if valor else None
+
+
 def aluno_json(aluno):
     return {
         "id": aluno.id,
@@ -17,15 +21,22 @@ def aluno_json(aluno):
     }
 
 
-def turma_opcao_json(turma):
+def curso_json(curso):
+    return {
+        "id": curso.id,
+        "nome": curso.nome,
+        "descricao": curso.descricao,
+    }
+
+
+def turma_json(turma):
     return {
         "id": turma.id,
         "nome": turma.nome,
         "dia_semana": turma.dia_semana,
-        "horario_inicio": turma.horario_inicio,
-        "horario_fim": turma.horario_fim,
+        "horario_inicio": _hora(turma.horario_inicio),
+        "horario_fim": _hora(turma.horario_fim),
         "ativa": bool(turma.ativa),
-        "curso": {"id": turma.curso.id, "nome": turma.curso.nome}
-        if turma.curso
-        else None,
+        "alunos": turma.matriculas.count(),
+        "curso": curso_json(turma.curso) if turma.curso else None,
     }

@@ -1,7 +1,7 @@
 """API JSON consumida pelo SPA em React.
 
 Camada fina: as regras de negócio continuam nos services e nas rotas atuais.
-Nesta fase expõe apenas saúde, CSRF e opções estáticas.
+Expõe saúde, CSRF, opções e os recursos já migrados para o React.
 """
 from datetime import date
 
@@ -14,9 +14,11 @@ from services.seguranca import token_csrf
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
 from api.alunos import alunos_api  # noqa: E402
+from api.cursos import cursos_api  # noqa: E402
 from api.turmas import turmas_api  # noqa: E402
 
 api_bp.register_blueprint(alunos_api)
+api_bp.register_blueprint(cursos_api)
 api_bp.register_blueprint(turmas_api)
 
 VERSAO = "0.1.0"
