@@ -1,4 +1,4 @@
-"""Regras de turma compartilhadas pelas rotas Jinja e pela API."""
+"""Regras de turma compartilhadas pela API JSON."""
 from datetime import datetime
 
 from extensions import db

@@ -14,11 +14,21 @@ from services.seguranca import token_csrf
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
 from api.alunos import alunos_api  # noqa: E402
+from api.chamadas import chamadas_api  # noqa: E402
 from api.cursos import cursos_api  # noqa: E402
+from api.importacao import importacao_api  # noqa: E402
+from api.materias import materias_api  # noqa: E402
+from api.matriculas import matriculas_api  # noqa: E402
+from api.relatorios import relatorios_api  # noqa: E402
 from api.turmas import turmas_api  # noqa: E402
 
 api_bp.register_blueprint(alunos_api)
+api_bp.register_blueprint(chamadas_api)
 api_bp.register_blueprint(cursos_api)
+api_bp.register_blueprint(importacao_api)
+api_bp.register_blueprint(materias_api)
+api_bp.register_blueprint(matriculas_api)
+api_bp.register_blueprint(relatorios_api)
 api_bp.register_blueprint(turmas_api)
 
 VERSAO = "0.1.0"

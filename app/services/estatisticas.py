@@ -7,6 +7,7 @@ from sqlalchemy import case, func
 from extensions import db
 from models import (
     Aluno,
+    AUSENTE,
     Chamada,
     FREQUENTE,
     Presenca,
@@ -14,6 +15,56 @@ from models import (
     Turma,
 )
 from services.frequencia import aluno_frequente, percentual_frequencia_totais
+
+
+def frequencia_turma(turma_id):
+    """Frequência percentual de uma turma.
+
+    Frequência = (frequente + reposição) / total de presenças * 100.
+    """
+    total = (
+        db.session.query(func.count(Presenca.id))
+        .join(Chamada, Chamada.id == Presenca.chamada_id)
+        .filter(Chamada.turma_id == turma_id)
+        .scalar()
+        or 0
+    )
+    if not total:
+        return 0.0
+
+    boas = (
+        db.session.query(func.count(Presenca.id))
+        .join(Chamada, Chamada.id == Presenca.chamada_id)
+        .filter(
+            Chamada.turma_id == turma_id,
+            Presenca.estado.in_([FREQUENTE, REPOSICAO]),
+        )
+        .scalar()
+        or 0
+    )
+    return round(boas / total * 100, 1)
+
+
+def alunos_mais_ausentes(limit=10):
+    """Alunos ativos com mais presenças registradas como ausente."""
+    resultado = (
+        db.session.query(
+            Aluno.id,
+            Aluno.nome,
+            func.count(Presenca.id).label("total_faltas"),
+        )
+        .join(Presenca, Presenca.aluno_id == Aluno.id)
+        .filter(Aluno.status == "ativo", Presenca.estado == AUSENTE)
+        .group_by(Aluno.id, Aluno.nome)
+        .order_by(func.count(Presenca.id).desc(), Aluno.nome)
+        .limit(limit)
+        .all()
+    )
+
+    return [
+        {"id": row.id, "nome": row.nome, "total_faltas": row.total_faltas}
+        for row in resultado
+    ]
 
 
 MESES = [

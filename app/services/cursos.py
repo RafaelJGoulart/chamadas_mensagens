@@ -1,4 +1,4 @@
-"""Regras de curso compartilhadas pelas rotas Jinja e pela API."""
+"""Regras de curso compartilhadas pela API JSON."""
 from extensions import db
 from models import Curso
 from services.materias import garantir_materia_neutra

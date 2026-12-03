@@ -9,7 +9,7 @@ from pathlib import Path
 # CWD diferente, PYTHONSAFEPATH, python._pth isolado etc.).
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from flask import Flask, send_from_directory
+from flask import Flask, jsonify, send_from_directory
 from sqlalchemy import text
 
 from api import api_bp
@@ -17,18 +17,8 @@ from config import Config, DATA_DIR
 from extensions import db
 import models  # noqa: F401  (registra os modelos no SQLAlchemy)
 from models import Curso, Materia
-from routes.cursos import cursos_bp
-from routes.turmas import turmas_bp
-from routes.alunos import alunos_bp
-from routes.matriculas import matriculas_bp
-from routes.chamadas import chamadas_bp
-from routes.dashboard import dashboard_bp
-from routes.contato import contato_bp
-from routes.relatorio import relatorio_bp
-from routes.importacao import importacao_bp
-from routes.materias import materias_bp
 from services.materias import MATERIAS_PADRAO_INFORMATICA, MATERIA_NEUTRA
-from services.seguranca import token_csrf, validar_csrf
+from services.seguranca import validar_csrf
 
 # Build do React (gerado em frontend/ com `npm run build`).
 FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
@@ -59,19 +49,10 @@ def create_app():
 
     db.init_app(app)
 
-    app.register_blueprint(cursos_bp)
-    app.register_blueprint(turmas_bp)
-    app.register_blueprint(alunos_bp)
-    app.register_blueprint(matriculas_bp)
-    app.register_blueprint(chamadas_bp)
-    app.register_blueprint(dashboard_bp)
-    app.register_blueprint(contato_bp)
-    app.register_blueprint(relatorio_bp)
-    app.register_blueprint(importacao_bp)
-    app.register_blueprint(materias_bp)
+    # A interface antiga (Jinja) foi removida: o Flask serve a API JSON em /api
+    # e o SPA React em todas as demais rotas.
     app.register_blueprint(api_bp)
 
-    app.context_processor(_injetar_csrf)
     app.before_request(validar_csrf)
 
     _registrar_spa(app)
@@ -88,39 +69,30 @@ def create_app():
     return app
 
 
-def _injetar_csrf():
-    return {
-        "csrf_token": lambda: token_csrf(),
-    }
-
-
 def _registrar_spa(app):
-    """Serve o build do React em /app (durante a migração).
+    """Serve o build do React na raiz da aplicação.
 
-    Em desenvolvimento o Vite atende /app/ na porta 5173 e repassa /api
+    Em desenvolvimento o Vite atende / na porta 5173 e repassa /api
     para o Flask; este trecho só entra em ação quando `frontend/dist` existe.
     """
 
-    @app.route("/app")
-    @app.route("/app/")
-    def spa_inicio():
+    @app.route("/", defaults={"arquivo": ""})
+    @app.route("/<path:arquivo>")
+    def spa_inicio(arquivo):
+        # Rotas /api desconhecidas devem responder JSON, não o index do SPA.
+        if arquivo.startswith("api/"):
+            return jsonify({"erro": "Rota não encontrada."}), 404
         if not (FRONTEND_DIST / "index.html").is_file():
             return (
                 "Build do React não encontrado. Rode `npm run build` em frontend/.",
                 404,
             )
+        if arquivo:
+            alvo = (FRONTEND_DIST / arquivo).resolve()
+            if FRONTEND_DIST.resolve() in alvo.parents and alvo.is_file():
+                return send_from_directory(str(FRONTEND_DIST), arquivo)
+        # Rotas do React Router (ex.: /turmas) caem no index.
         return send_from_directory(str(FRONTEND_DIST), "index.html")
-
-    @app.route("/app/<path:arquivo>")
-    def spa_arquivo(arquivo):
-        alvo = (FRONTEND_DIST / arquivo).resolve()
-        if (
-            FRONTEND_DIST.resolve() in alvo.parents
-            and alvo.is_file()
-        ):
-            return send_from_directory(str(FRONTEND_DIST), arquivo)
-        # Rotas do React Router (ex.: /app/alunos) caem no index.
-        return spa_inicio()
 
 
 def _garantir_colunas_telefone():

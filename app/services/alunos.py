@@ -1,4 +1,4 @@
-"""Serviços de aluno compartilhados pelas rotas Jinja e pela API."""
+"""Serviços de aluno compartilhados pela API JSON."""
 from datetime import date
 
 from extensions import db

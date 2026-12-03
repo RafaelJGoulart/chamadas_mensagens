@@ -41,3 +41,36 @@ def turma_json(turma):
         "alunos": turma.matriculas.count(),
         "curso": curso_json(turma.curso) if turma.curso else None,
     }
+
+
+def matricula_json(matricula):
+    return {
+        "id": matricula.id,
+        "aluno_id": matricula.aluno_id,
+        "turma_id": matricula.turma_id,
+        "ativa": bool(matricula.ativa),
+        "aluno_nome": matricula.aluno.nome if matricula.aluno else "",
+        "turma_nome": matricula.turma.nome if matricula.turma else "",
+    }
+
+
+def materia_json(materia):
+    return {
+        "id": materia.id,
+        "nome": materia.nome,
+        "curso_id": materia.curso_id,
+    }
+
+
+def chamada_json(chamada):
+    return {
+        "id": chamada.id,
+        "data": chamada.data.isoformat() if chamada.data else None,
+        "turma_id": chamada.turma_id,
+        "turma_nome": chamada.turma.nome if chamada.turma else "",
+        "materia_id": chamada.materia_id,
+        "materia_nome": chamada.materia.nome if chamada.materia else "",
+        "conteudo": chamada.conteudo or "",
+        "observacao": chamada.observacao or "",
+        "total_presencas": len(chamada.presencas),
+    }

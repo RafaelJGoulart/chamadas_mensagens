@@ -6,7 +6,7 @@ from flask import Blueprint, jsonify, request
 from api.serializers import aluno_json
 from api.validacao_json import FormJSON
 from extensions import db
-from models import Aluno
+from models import STATUS_ALUNO, Aluno
 from services.alunos import matricular_em_turma
 from services.validacao import normalizar_busca, validar_aluno
 
@@ -52,7 +52,11 @@ def _aplicar_validacao(dados):
 @alunos_api.route("/alunos")
 def listar():
     q = request.args.get("q", "").strip()
-    alunos = Aluno.query.order_by(Aluno.nome).all()
+    status = request.args.get("status", "").strip()
+    consulta = Aluno.query
+    if status in STATUS_ALUNO:
+        consulta = consulta.filter_by(status=status)
+    alunos = consulta.order_by(Aluno.nome).all()
     if q:
         termo = normalizar_busca(q)
         alunos = [

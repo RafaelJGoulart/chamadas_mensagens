@@ -1,0 +1,253 @@
+"""Regras de chamada compartilhadas pela API."""
+from datetime import date
+
+from extensions import db
+from models import (
+    AUSENTE,
+    Chamada,
+    FREQUENTE,
+    Materia,
+    Matricula,
+    Presenca,
+    REPOSICAO,
+    Turma,
+)
+from services.frequencia import percentual_frequencia_totais
+from services.materias import MATERIA_NEUTRA, ordenar_materias
+
+
+def chamadas_da_turma(turma_id):
+    """Todas as chamadas de uma turma, ordenadas por data."""
+    return (
+        Chamada.query.filter_by(turma_id=turma_id)
+        .order_by(Chamada.data)
+        .all()
+    )
+
+
+def alunos_ativos_da_turma(turma_id):
+    """Alunos ativos com matrícula ativa na turma, em ordem alfabética."""
+    from models import Aluno
+
+    return (
+        Aluno.query.join(Matricula, Matricula.aluno_id == Aluno.id)
+        .filter(
+            Matricula.turma_id == turma_id,
+            Matricula.ativa.is_(True),
+            Aluno.status == "ativo",
+        )
+        .order_by(Aluno.nome)
+        .all()
+    )
+
+
+def materia_mais_recente(turma, materias):
+    """Matéria padrão: a da última chamada ou a Neutra/primeira."""
+    if not materias:
+        return None
+    ultima = (
+        Chamada.query.filter_by(turma_id=turma.id)
+        .order_by(Chamada.data.desc(), Chamada.id.desc())
+        .first()
+    )
+    if ultima is not None and ultima.materia_id is not None:
+        for materia in materias:
+            if materia.id == ultima.materia_id:
+                return materia
+    for materia in materias:
+        if materia.nome.lower() == MATERIA_NEUTRA.lower():
+            return materia
+    return materias[0]
+
+
+def matriz_da_turma(turma, materia_id=None):
+    """Monta a matriz de presenças de uma turma (alunos × chamadas).
+
+    Devolve ``(materia_atual, chamadas, linhas)``. A frequência usa a mesma
+    regra do restante do sistema: ``(frequente + reposição) / total``.
+    """
+    materias = ordenar_materias(
+        Materia.query.filter_by(curso_id=turma.curso_id).all()
+    )
+
+    materia_atual = None
+    if materias:
+        if materia_id is None:
+            materia_atual = materia_mais_recente(turma, materias)
+        else:
+            materia_atual = next(
+                (m for m in materias if m.id == materia_id), None
+            )
+            if materia_atual is None:
+                materia_atual = materia_mais_recente(turma, materias)
+
+    filtro = Chamada.query.filter_by(turma_id=turma.id)
+    if materia_atual is not None:
+        filtro = filtro.filter_by(materia_id=materia_atual.id)
+    chamadas = (
+        filtro.order_by(Chamada.data.asc(), Chamada.id.asc())
+        .options(db.selectinload(Chamada.presencas))
+        .all()
+    )
+
+    alunos = alunos_ativos_da_turma(turma.id)
+    presencas_por_chamada = {
+        chamada.id: {presenca.aluno_id: presenca for presenca in chamada.presencas}
+        for chamada in chamadas
+    }
+
+    linhas = []
+    for aluno in alunos:
+        estados = []
+        presentes = 0
+        total = 0
+        for chamada in chamadas:
+            presenca = presencas_por_chamada[chamada.id].get(aluno.id)
+            estado = presenca.estado if presenca is not None else AUSENTE
+            estados.append(estado)
+            if presenca is not None:
+                total += 1
+                if estado in (FREQUENTE, REPOSICAO):
+                    presentes += 1
+        linhas.append(
+            {
+                "aluno": {
+                    "id": aluno.id,
+                    "nome": aluno.nome,
+                    "flag_coordenacao": bool(aluno.flag_coordenacao),
+                },
+                "estados": estados,
+                "total": total,
+                "percentual": percentual_frequencia_totais(total, presentes),
+            }
+        )
+
+    return materia_atual, chamadas, linhas
+
+
+def registrar_presenca(chamada_id, aluno_id, estado):
+    """Atualiza (ou cria) a presença de um aluno em uma chamada.
+
+    Devolve a presença ou ``None`` se a chamada/aluno não existirem.
+    """
+    from models import Aluno
+
+    chamada = db.session.get(Chamada, chamada_id)
+    aluno = db.session.get(Aluno, aluno_id)
+    if chamada is None or aluno is None:
+        return None
+
+    presenca = Presenca.query.filter_by(
+        chamada_id=chamada.id, aluno_id=aluno.id
+    ).first()
+    if presenca is None:
+        presenca = Presenca(
+            chamada_id=chamada.id, aluno_id=aluno.id, estado=estado
+        )
+        db.session.add(presenca)
+    else:
+        presenca.estado = estado
+    db.session.commit()
+    return presenca
+
+
+def mover_chamada(chamada, materia):
+    """Move a chamada para outra matéria do mesmo curso.
+
+    Devolve ``(ok, mensagem)``. Recusa conflito de turma/data/matéria.
+    """
+    turma = db.session.get(Turma, chamada.turma_id)
+    if turma is None or materia.curso_id != turma.curso_id:
+        return False, "Matéria inválida."
+
+    conflito = Chamada.query.filter_by(
+        turma_id=chamada.turma_id,
+        data=chamada.data,
+        materia_id=materia.id,
+    ).first()
+    if conflito is not None and conflito.id != chamada.id:
+        return False, "Já existe uma chamada nessa matéria/data."
+
+    chamada.materia_id = materia.id
+    db.session.commit()
+    return True, materia.nome
+
+
+def _inteiro(valor):
+    try:
+        return int(valor)
+    except (TypeError, ValueError):
+        return None
+
+
+def salvar_chamada(chamada, dados):
+    """Cria ou atualiza uma chamada.
+
+    Devolve ``(chamada, erros)``. Em caso de erro devolve ``(None, mensagens)``
+    e não deixa alterações pendentes na sessão.
+
+    Ao criar, gera presença ``ausente`` para cada aluno ativo matriculado,
+    mantendo a matriz de presença consistente.
+    """
+    turma_id = _inteiro(dados.get("turma_id"))
+    turma = db.session.get(Turma, turma_id) if turma_id else None
+    if turma is None:
+        return None, ["Selecione uma turma."]
+
+    materia_id = _inteiro(dados.get("materia_id"))
+    materia = db.session.get(Materia, materia_id) if materia_id else None
+    if materia is None:
+        return None, ["Selecione uma matéria."]
+    if materia.curso_id != turma.curso_id:
+        return None, ["A matéria não pertence ao curso da turma."]
+
+    data_str = dados.get("data", "")
+    if not data_str:
+        return None, ["Informe a data da chamada."]
+    try:
+        data_chamada = date.fromisoformat(str(data_str))
+    except ValueError:
+        return None, ["Data inválida. Use o formato AAAA-MM-DD."]
+
+    existente = Chamada.query.filter_by(
+        turma_id=turma.id, data=data_chamada, materia_id=materia.id
+    )
+    if chamada is not None:
+        existente = existente.filter(Chamada.id != chamada.id)
+    if existente.first() is not None:
+        return None, ["Já existe chamada desta matéria nessa data."]
+
+    criando = chamada is None
+    if criando:
+        chamada = Chamada()
+
+    chamada.turma_id = turma.id
+    chamada.materia_id = materia.id
+    chamada.data = data_chamada
+    chamada.conteudo = dados.get("conteudo") or ""
+    chamada.observacao = dados.get("observacao") or ""
+
+    try:
+        if criando:
+            db.session.add(chamada)
+            db.session.flush()
+
+            matriculas = Matricula.query.filter_by(
+                turma_id=turma.id, ativa=True
+            ).all()
+            db.session.add_all(
+                [
+                    Presenca(
+                        chamada_id=chamada.id,
+                        aluno_id=matricula.aluno_id,
+                        estado=AUSENTE,
+                    )
+                    for matricula in matriculas
+                ]
+            )
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return None, ["Não foi possível salvar a chamada."]
+
+    return chamada, []
