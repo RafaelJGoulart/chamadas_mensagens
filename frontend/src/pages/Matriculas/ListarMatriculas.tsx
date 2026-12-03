@@ -70,7 +70,7 @@ export function ListarMatriculasPage() {
 
   const contagem =
     busca.busca.trim() === ""
-      ? `${busca.total} ${busca.total === 1 ? "matrícula" : "matriculas"}`
+      ? `${busca.total} ${busca.total === 1 ? "matrícula" : "matrículas"}`
       : busca.filtrados.length === 0
         ? `Nenhum resultado para "${busca.busca}"`
         : `${busca.filtrados.length} resultado(s) para "${busca.busca}"`;

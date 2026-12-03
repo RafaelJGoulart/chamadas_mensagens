@@ -1,7 +1,7 @@
 """API JSON consumida pelo SPA em React.
 
-Camada fina: as regras de negócio continuam nos services e nas rotas atuais.
-Expõe saúde, CSRF, opções e os recursos já migrados para o React.
+Camada fina: as regras de negócio continuam nos services.
+Expõe saúde, CSRF, opções e os recursos consumidos pelo React.
 """
 from datetime import date
 

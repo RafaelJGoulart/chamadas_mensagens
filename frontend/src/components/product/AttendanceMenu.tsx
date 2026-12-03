@@ -66,7 +66,7 @@ export function AttendanceMenu({
   return (
     <div
       ref={grupo}
-      className={`${styles.grupo} ${styles[tamanho]}`}
+      className={`${styles.grupo} ${tamanho === "sm" ? styles.sm : ""}`}
       role="group"
       aria-label={`Presença de ${alunoNome}`}
     >
