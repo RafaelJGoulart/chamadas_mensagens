@@ -6,9 +6,11 @@ import styles from "./AppShell.module.css";
 const LINKS = [
   { para: "/", rotulo: "Início" },
   { para: "/alunos", rotulo: "Alunos" },
+  { para: "/cursos", rotulo: "Cursos" },
   { para: "/turmas", rotulo: "Turmas" },
   { para: "/matriculas", rotulo: "Matrículas" },
-  { para: "/cursos", rotulo: "Cursos" },
+  { para: "/chamadas", rotulo: "Chamadas" },
+  { para: "/relatorios", rotulo: "Relatórios" },
   { para: "/contato", rotulo: "Contato" },
   { para: "/importacao", rotulo: "Importação" },
 ];
@@ -70,8 +72,8 @@ export function AppShell() {
       </main>
 
       <footer className={styles.rodape}>
-        <span>Sistema de chamadas — versão React em migração</span>
-        <a href="/">Voltar para a interface antiga</a>
+        <span>Sistema de chamadas — React</span>
+        <span>Flask + API JSON</span>
       </footer>
     </div>
   );

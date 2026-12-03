@@ -1,0 +1,55 @@
+.grade {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.arquivo {
+  width: 100%;
+  max-width: 420px;
+  padding: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--s3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resumo li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.resumo span {
+  color: var(--text-3);
+  font-size: 0.8rem;
+}
+
+.resumo strong {
+  font-size: 1.35rem;
+}
+
+.backup {
+  margin: var(--s4) 0 0;
+  color: var(--text-3);
+  font-size: 0.85rem;
+}

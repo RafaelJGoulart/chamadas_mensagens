@@ -173,9 +173,7 @@ export function ListarTurmasPage() {
                         rotulo: "Chamadas",
                         icone: "calendar",
                         onClick: () =>
-                          window.location.assign(
-                            `/chamadas/turma/${turma.id}`,
-                          ),
+                          navegar(`/chamadas/turma/${turma.id}`),
                       },
                       {
                         rotulo: "Editar",

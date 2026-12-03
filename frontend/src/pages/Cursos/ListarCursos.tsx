@@ -156,9 +156,7 @@ export function ListarCursosPage() {
                         rotulo: "Matérias",
                         icone: "layers",
                         onClick: () =>
-                          window.location.assign(
-                            `/cursos/${curso.id}/materias`,
-                          ),
+                          navegar(`/cursos/${curso.id}/materias`),
                       },
                       {
                         rotulo: "Editar",

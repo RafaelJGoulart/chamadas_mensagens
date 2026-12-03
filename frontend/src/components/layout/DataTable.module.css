@@ -38,6 +38,10 @@
   background: color-mix(in srgb, var(--surface-2) 55%, transparent);
 }
 
+.left {
+  text-align: left;
+}
+
 .center {
   text-align: center !important;
 }

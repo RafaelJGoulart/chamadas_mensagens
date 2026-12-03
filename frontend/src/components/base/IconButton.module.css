@@ -24,6 +24,11 @@
   cursor: not-allowed;
 }
 
+.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
 .md {
   width: 34px;
   height: 34px;

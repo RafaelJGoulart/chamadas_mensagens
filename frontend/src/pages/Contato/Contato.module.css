@@ -1,0 +1,51 @@
+.filtro {
+  margin-bottom: var(--s4);
+}
+
+.barra {
+  padding: var(--s4) var(--s5);
+  border-bottom: 1px solid var(--border);
+}
+
+.erro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding: var(--s5);
+}
+
+.aluno {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.responsavel {
+  color: var(--text-3);
+  font-size: 0.8rem;
+}
+
+.frequencia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.contagem {
+  color: var(--text-3);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dica {
+  margin: var(--s4) 0 0;
+  color: var(--text-3);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .barra {
+    padding: var(--s3) var(--s4);
+  }
+}

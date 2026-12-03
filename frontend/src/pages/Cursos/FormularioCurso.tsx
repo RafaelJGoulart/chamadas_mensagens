@@ -137,9 +137,7 @@ export function FormularioCursoPage() {
               <Button
                 variant="secondary"
                 iconLeft={<Icon name="layers" />}
-                onClick={() =>
-                  window.location.assign(`/cursos/${id}/materias`)
-                }
+                onClick={() => navegar(`/cursos/${id}/materias`)}
               >
                 Matérias
               </Button>

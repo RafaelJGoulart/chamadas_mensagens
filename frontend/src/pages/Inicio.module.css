@@ -1,26 +1,91 @@
-.grade {
+.filtro {
   display: flex;
-  flex-direction: column;
-  gap: var(--s5);
-  max-width: 760px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-bottom: var(--s4);
+}
+
+.conexao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  color: var(--ok);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--s4);
+  margin-bottom: var(--s5);
+}
+
+.rotulo {
+  display: block;
+  color: var(--text-3);
+  font-size: 0.85rem;
+}
+
+.numero {
+  display: block;
+  margin-top: var(--s1);
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+.rodapeIndicador {
+  display: block;
+  margin-top: var(--s2);
+  color: var(--text-3);
+  font-size: 0.75rem;
+}
+
+.turmas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--s4);
 }
 
 .estado {
-  color: var(--text-2);
-}
-
-.ok {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s2);
-  color: var(--ok);
-  font-weight: 600;
+  color: var(--text-2);
+  margin: 0;
 }
 
 .lista {
   display: flex;
   flex-direction: column;
-  gap: var(--s2);
-  padding-left: var(--s5);
-  color: var(--text-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.lista li:last-child {
+  border-bottom: 0;
+}
+
+.lista li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detalhe {
+  color: var(--text-3);
+  font-size: 0.8rem;
 }
