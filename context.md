@@ -109,10 +109,10 @@ SistemaChamadas/
 
 ## 4. Banco de dados (`data/sistema.db`)
 
-> **Dados reais importados** (set/2026): curso "Informatica", 7 turmas com o
-> código oficial (QAMC170002, QAMC190003, SBMC080005, SBMC100005,
-> SBMC133005, SGMC170003, SGMC190004), 109 alunos únicos (99 ativos),
-> 110 matrículas (99 ativas). Prof. Rafael Jonathan Goulart.
+> O banco começa vazio. A importação dos exports de set/2026 gera o curso
+> "Informatica", 7 turmas com o código oficial (QAMC170002, QAMC190003,
+> SBMC080005, SBMC100005, SBMC133005, SGMC170003, SGMC190004), 109 alunos
+> únicos (99 ativos) e 110 matrículas (99 ativas).
 
 ### Aluno — 3 telefones
 `telefone`, `celular`, `comercial` (String 30, anuláveis) + `responsavel`.

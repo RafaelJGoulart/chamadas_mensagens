@@ -314,9 +314,9 @@ só com Status Contrato = "Ativo"; alunos não-ativos que o F10 marcou presentes
 entram como **ausentes**; telefones limpos e priorizando o responsável.
 Re-executável (sempre parte de um banco vazio).
 
-> O banco atual já contém os dados reais de set/2026 (109 alunos, 7 turmas;
-> 12 chamadas na importação, mais as lançadas desde então — 13 em 17/09).
-> Não rode `gerenciar_dados_teste.py` se quiser manter esses dados.
+> O banco em `data/sistema.db` começa vazio e é preenchido pela importação ou
+> pelo cadastro manual. Se você já importou os dados reais, não rode
+> `gerenciar_dados_teste.py` para não substituí-los.
 
 ---
 
