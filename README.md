@@ -25,29 +25,26 @@ Sem login, sem nuvem, sem internet: tudo roda no computador em
 - Cada aluno tem **3 telefones**: telefone, celular e comercial (+ nome do responsável);
 - **Matriz de chamadas por turma**: nomes na 1ª coluna (fixa) e dias nas colunas
   seguintes, em ordem cronológica;
-- Três estados de frequência por aula:
-  - **ausente** — checkbox desmarcada com borda vermelha (falta);
-  - **frequente** — checkbox marcada verde (presença);
-  - **reposicao** — checkbox marcada amarela (presença, identificada);
-- O estado **só muda com o botão direito** sobre a checkbox (menu com as 3 opções);
-  clique esquerdo não altera nada;
+- Três estados de frequência por aula, escolhidos no seletor de cada célula:
+  - **ausente** — falta (vermelho);
+  - **frequente** — presença (verde);
+  - **reposicao** — presença reposta (amarelo);
 - Últimas colunas da matriz: sinalização de coordenação e frequência total do aluno;
-- **Lançamento dentro da matriz**: botão "Nova chamada" abre painel inline
-  (data, **matéria**, conteúdo, observação) + coluna "Nova" binária
-  (presente/falta, sem amarelo); chamada lançada redireciona para a própria matéria;
+- **Lançamento pela tela de chamadas**: escolha da turma, matéria, data, conteúdo
+  e observação; as presenças nascem como ausentes e são ajustadas na matriz;
 - Cálculo de frequência reutilizável:
-  `frequência = (frequente + reposicao) / total de chamadas`;
-- Dashboard mensal com gráficos (geral e por turma), seleção de mês/ano e
-  indicadores — todos calculados dos dados reais do banco;
+  `frequência = (frequente + reposicao) / total de presenças`;
+- Dashboard mensal com indicadores, resumo por turma e chamadas recentes,
+  calculados dos dados reais do banco;
 - Aba **Contato**: alunos ativos, sem flag de coordenação e com frequência
   **abaixo de 50% no mês**; botão Mensagem abre modal com um link **wa.me**
   por número válido (telefone → celular → comercial), com mensagem pronta;
 - Barras de pesquisa aproximada (ignora acento/maiúsculas) em Alunos e Matrículas,
   com filtro instantâneo na tela;
-- **Relatório em PDF** (botão "Relatório PDF" no Dashboard): mostra total de
+- **Relatório em PDF** (botão "Baixar PDF do mês" em Relatórios): mostra total de
   alunos, casos de coordenação, alunos frequentes/ausentes/sem dados no mês,
   a meta de presença (todos exceto coordenação) e o detalhamento por turma;
-  fontes Lato (SIL OFL, uso comercial livre) embutidas em `static/fonts`;
+  fontes Lato (SIL OFL, uso comercial livre) embutidas em `app/static/fonts`;
 - **Importação de planilhas pela tela** (`/importacao`): envia os dois exports
   (`Export_F10.xlsx` e `Export_F10 - Chamadas.xlsx`) e substitui os dados do
   banco — com backup automático do banco atual em `backups/` antes de apagar;
@@ -58,7 +55,7 @@ Sem login, sem nuvem, sem internet: tudo roda no computador em
 - Presenças válidas: **frequente** e **reposicao**; **ausente** não conta;
 - Um aluno é **frequente no mês** com **50% ou mais** (50% exato = frequente);
 - Unicidade: uma chamada por turma/data/matéria e uma presença por chamada/aluno
-  (bancos antigos mantêm a regra anterior turma/data — ver `CONTEXT.md`);
+  (bancos antigos mantêm a regra anterior turma/data — ver `context.md`);
 - Reposição só existe depois da chamada lançada (nunca no lançamento);
 - Sem regras de aprovação, reprovação ou limite de faltas (decisão de projeto);
 - Percentuais sempre exibidos com no máximo 1 casa decimal.
@@ -69,7 +66,8 @@ Sem login, sem nuvem, sem internet: tudo roda no computador em
 
 ### Pré-requisitos
 
-- Python 3 instalado e acessível pelo comando `python`.
+- Python 3 instalado e acessível pelo comando `python`;
+- Node.js (para gerar o build do React).
 
 ### Instalar dependências
 
@@ -77,6 +75,18 @@ Execute uma vez:
 
 ```bat
 python -m pip install -r requirements.txt
+cd frontend
+npm.cmd install
+```
+
+### Gerar o build do React
+
+O build não é versionado. Gere-o sempre que o front-end mudar:
+
+```bat
+cd frontend
+npm.cmd run build
+cd ..
 ```
 
 ### Iniciar
@@ -96,6 +106,18 @@ python app\app.py
 Depois abra `http://127.0.0.1:5000`. A janela fica aberta com os logs
 enquanto o sistema roda (feche com `CTRL+C`).
 
+### Desenvolvimento do front-end
+
+Em um terminal, rode o Flask; em outro, o Vite:
+
+```bat
+python app\app.py
+cd frontend
+npm.cmd run dev
+```
+
+O Vite abre em `http://localhost:5173/` e repassa `/api` para o Flask.
+
 ---
 
 ## Como executar — no pendrive
@@ -111,6 +133,8 @@ E:\
 │
 └── SistemaChamadas\
     ├── app\
+    ├── frontend\
+    │   └── dist\         ← build do React (gerado no PC)
     ├── data\
     ├── backups\
     ├── logs\
@@ -120,6 +144,10 @@ E:\
     ├── requirements.txt
     └── README.md
 ```
+
+> Antes de copiar para o pendrive, rode `npm.cmd run build` dentro de
+> `frontend\` no PC. O `iniciar.bat` avisa se a pasta `frontend\dist\` não
+> estiver junto.
 
 > A letra da unidade não importa (`E:`, `F:`, etc.). O `iniciar.bat` localiza o
 > Python portátil subindo um nível a partir da própria pasta, sem usar letra
@@ -152,8 +180,8 @@ sozinhos** ao iniciar: cria `celular`/`comercial` (copiando o antigo
 cria a matéria **"Neutra"** por curso (associando as chamadas antigas) e faz o
 seed das 12 matérias padrão **somente** no curso "Informatica".
 
-> Toda operação de escrita (`POST`) exige um token **CSRF** embutido nos
-> formulários; a chave de sessão fica em `data/secret_key`.
+> Toda operação de escrita (POST/PATCH/DELETE) exige um token **CSRF** no
+> cabeçalho `X-CSRF-Token`; a chave de sessão fica em `data/secret_key`.
 
 ### Backup
 
@@ -195,16 +223,17 @@ SistemaChamadas/
 │   ├── extensions.py     → instância do SQLAlchemy
 │   ├── models/           → modelos do banco (Curso, Turma, Aluno, Matrícula, Chamada, Presenca,
 │   │                       Materia, Contato)
-│   ├── routes/           → rotas por módulo (blueprints: cursos, turmas, alunos,
-│   │                       matrículas, chamadas, dashboard, contato, relatório, importação, matérias)
+│   ├── api/              → API JSON usada pelo React (alunos, cursos, matérias, turmas,
+│   │                       matrículas, chamadas, relatórios, importação)
 │   ├── services/         → frequência, estatísticas (+ WhatsApp), matérias (ordem canônica),
 │   │                       relatório (dados + PDF), importação de planilhas
-│   ├── templates/        → páginas Jinja2 (+ _icones, _sprite, _pesquisa; pastas por módulo)
 │   └── static/
-│       ├── css/style.css → design system (tema escuro/claro, 14/14 contraste WCAG)
-│       ├── js/app.js     → confirm, menu de presença, filtro de tabelas, tema
-│       ├── icons/        → 26 SVGs (Feather) + sprite embutido + favicon
+│       ├── icons/        → 26 SVGs (Feather) usados na geração dos ícones do React
 │       └── fonts/        → Lato TTF (Regular/Bold/Black) usadas no relatório PDF
+├── frontend/             → SPA em React + TypeScript (Vite)
+│   ├── src/              → páginas, componentes, hooks, estilos e tipos
+│   ├── dist/             → build servido pelo Flask (não versionado)
+│   └── package.json
 ├── data/                 → banco SQLite
 ├── backups/              → cópias do banco
 ├── logs/                 → reservado para logs
@@ -218,7 +247,7 @@ SistemaChamadas/
 ├── Export_F10*.xlsx         → exports originais (fonte da importação, fora do Git)
 ├── feather/                 → coleção original de ícones (fonte dos 26 em static/icons)
 ├── requirements.txt
-├── .gitignore               → data/, backups/, seed/*.sql, *.xlsx e logs/ fora do Git
+├── .gitignore               → data/, backups/, seed/*.sql, *.xlsx, logs/ e frontend/dist/ fora do Git
 └── README.md
 ```
 
@@ -226,26 +255,29 @@ SistemaChamadas/
 
 ## Tecnologias
 
-- Python, Flask, Flask-SQLAlchemy, SQLite, Jinja2
-- HTML / CSS / JavaScript puros (sem frameworks externos)
-- Ícones Feather copiados para `static/icons` e embutidos via sprite inline
-  (mesma identidade no header e no favicon)
+- Python, Flask, Flask-SQLAlchemy, SQLite
+- React, TypeScript, Vite, React Router e TanStack Query
+- CSS Modules com tokens em CSS variables (tema claro/escuro)
+- Ícones Feather gerados para componentes React
+
 
 ---
 
 ## Testes rápidos sugeridos
 
-1. Iniciar com `iniciar_debug.bat` (ou `python app\app.py`);
+1. Gere o build (`cd frontend` → `npm.cmd run build`) e inicie com
+   `iniciar_debug.bat` (ou `python app\app.py`);
 2. Criar curso, turma e alunos (com os 3 telefones);
-3. Em **Cursos** → "Matérias" (ou editando o curso), adicionar matérias e ver a
-   ordem canônica; criar um novo curso e conferir que ele nasce só com a "Neutra";
-4. Matricular alunos (testar a busca em `/matriculas?q=`);
-5. Na turma, clicar **Chamadas** → **Nova chamada**: escolher a matéria,
-   preencher o painel, marcar a coluna Nova e Lançar;
-6. Testar o **botão direito** nas checkboxes (3 estados), a lixeira da coluna e
+3. Em **Cursos** → "Matérias", adicionar matérias e ver a ordem canônica;
+   criar um novo curso e conferir que ele nasce só com a "Neutra";
+4. Matricular alunos (testar a busca em Matrículas);
+5. Na turma, abrir **Chamadas** → **Nova chamada**: escolher a matéria,
+   preencher data/conteúdo e salvar; ajustar as presenças na matriz;
+6. Testar a troca entre frequente/ausente/reposição, a lixeira da coluna e
    o "Mover…" para transferir a chamada entre matérias;
-7. Conferir dashboard do mês e a aba **Contato** (botão Mensagem → modal wa.me);
-8. Testar `backup.bat`.
+7. Conferir o painel do mês, a tela **Contato** (botão Mensagem → WhatsApp)
+   e o PDF em **Relatórios**;
+8. Testar `backup.bat` e a importação em **Importação**.
 
 ---
 

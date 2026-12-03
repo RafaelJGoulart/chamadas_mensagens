@@ -41,6 +41,20 @@ if not exist "%SISTEMA_DIR%app\config.py" (
     exit /b 1
 )
 
+if not exist "%SISTEMA_DIR%frontend\dist\index.html" (
+    echo.
+    echo ERRO: build do React nao encontrado em frontend\dist.
+    echo.
+    echo No PC, rode:
+    echo     cd frontend
+    echo     npm.cmd run build
+    echo.
+    echo Depois copie a pasta frontend\dist junto para o pendrive.
+    echo.
+    pause
+    exit /b 1
+)
+
 rem Garante que "from config import ..." funcione em qualquer Python portatil
 set "PYTHONPATH=%SISTEMA_DIR%app"
 
