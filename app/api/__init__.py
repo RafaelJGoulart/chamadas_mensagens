@@ -31,7 +31,7 @@ api_bp.register_blueprint(matriculas_api)
 api_bp.register_blueprint(relatorios_api)
 api_bp.register_blueprint(turmas_api)
 
-VERSAO = "0.1.0"
+VERSAO = "2.0.0"
 
 
 @api_bp.route("/health")
