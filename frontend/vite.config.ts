@@ -20,5 +20,7 @@ export default defineConfig({
     outDir: "dist",
     emptyOutDir: true,
     sourcemap: false,
+    // O ApexCharts é empacotado junto para funcionar 100% offline no pendrive.
+    chunkSizeWarningLimit: 1600,
   },
 });

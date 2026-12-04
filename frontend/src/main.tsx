@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import "apexcharts/dist/apexcharts.css";
 import { App } from "./App";
 import { Providers } from "./app/providers";
 import "./styles/fonts.css";

@@ -15,8 +15,9 @@ Tecnologias:
 
 - **Servidor:** Python 3.12, Flask 3.1.3, Flask-SQLAlchemy 3.1.1,
   SQLAlchemy 2.0.52 e SQLite em `data/sistema.db`;
-- **Front-end:** React 19 + TypeScript, Vite 8, React Router 7 e
-  TanStack Query 5, sem biblioteca de UI e sem Redux;
+- **Front-end:** React 19 + TypeScript, Vite 8, React Router 7,
+  TanStack Query 5 e ApexCharts (licença comunitária gratuita), sem
+  biblioteca de UI e sem Redux;
 - **Estilo:** CSS Modules + tokens em CSS variables (tema claro/escuro),
   fonte Figtree self-hosted e ícones Feather;
 - **Relatórios/importação:** `reportlab` (PDF com fontes Lato) e `openpyxl`
@@ -248,6 +249,8 @@ válido (aluno e responsável). Sem número, a linha não oferece o botão.
   (`sistema-tema`), aplicada antes da primeira pintura;
 - Figtree self-hosted em `frontend/src/assets/fonts` (sem CDN);
 - Ícones Feather gerados de `app/static/icons` (`npm.cmd run icones`);
+- Gráficos com ApexCharts (Community, gratuito) empacotado no build local,
+  sem CDN, com cores adaptadas aos temas claro/escuro;
 - Componentes próprios, acessíveis (labels, foco visível, `aria-*`), responsivos;
 - Textos da interface em português do Brasil, sentence case.
 

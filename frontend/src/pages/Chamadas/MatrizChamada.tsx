@@ -10,7 +10,9 @@ import { EmptyState } from "../../components/layout/EmptyState";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { Tabs } from "../../components/layout/Tabs";
 import { AttendanceMatrix } from "../../components/product/AttendanceMatrix";
+import { Grafico, coresDoGrafico } from "../../components/product/Grafico";
 import { useApiQuery } from "../../hooks/useApi";
+import { useTemaAtual } from "../../hooks/useTemaAtual";
 import { useToast } from "../../hooks/useToast";
 import { api, ApiError } from "../../lib/api";
 import { formatarHorario, nomeDia } from "../../lib/formatacao";
@@ -44,6 +46,8 @@ export function MatrizChamadaPage() {
   const cliente = useQueryClient();
   const [parametros, setParametros] = useSearchParams();
   const [paraExcluir, setParaExcluir] = useState<ChamadaResumo | null>(null);
+  const tema = useTemaAtual();
+  const cores = coresDoGrafico(tema);
 
   const materiaParam = parametros.get("materia");
   const materiaId = materiaParam ? Number(materiaParam) : null;
@@ -198,6 +202,21 @@ export function MatrizChamadaPage() {
 
   const houveChamada = chamadas.length > 0;
 
+  const contagem = linhas.reduce(
+    (total, linha) => {
+      for (const estado of linha.estados) {
+        total[estado] += 1;
+      }
+      return total;
+    },
+    { frequente: 0, reposicao: 0, ausente: 0 } as Record<
+      EstadoPresenca,
+      number
+    >,
+  );
+  const totalPresencas =
+    contagem.frequente + contagem.reposicao + contagem.ausente;
+
   return (
     <>
       <PageHeader
@@ -241,6 +260,64 @@ export function MatrizChamadaPage() {
             }))}
           />
         </div>
+      ) : null}
+
+      {houveChamada && totalPresencas > 0 ? (
+        <Card title="Resumo de presenças" className={styles.resumoCard}>
+          <div className={styles.resumo}>
+            <Grafico
+              tipo="donut"
+              altura={220}
+              rotulo="Distribuição das presenças da turma entre frequente, reposição e ausente"
+              series={[
+                contagem.frequente,
+                contagem.reposicao,
+                contagem.ausente,
+              ]}
+              opcoes={{
+                labels: ["Frequente", "Reposição", "Ausente"],
+                colors: [cores.verde, cores.amarelo, cores.vermelho],
+                legend: { show: false },
+                stroke: { width: 2, colors: [cores.fundo] },
+                plotOptions: {
+                  pie: {
+                    donut: {
+                      size: "70%",
+                      labels: {
+                        show: true,
+                        total: {
+                          show: true,
+                          label: "Presenças",
+                          formatter: () => String(totalPresencas),
+                        },
+                      },
+                    },
+                  },
+                },
+                tooltip: {
+                  y: { formatter: (valor) => `${valor} registro(s)` },
+                },
+              }}
+            />
+            <ul className={styles.resumoLista}>
+              <li>
+                <span className={`${styles.amostra} ${styles.verde}`} />
+                <span>Frequente</span>
+                <strong>{contagem.frequente}</strong>
+              </li>
+              <li>
+                <span className={`${styles.amostra} ${styles.amarela}`} />
+                <span>Reposição</span>
+                <strong>{contagem.reposicao}</strong>
+              </li>
+              <li>
+                <span className={`${styles.amostra} ${styles.vermelha}`} />
+                <span>Ausente</span>
+                <strong>{contagem.ausente}</strong>
+              </li>
+            </ul>
+          </div>
+        </Card>
       ) : null}
 
       {linhas.length === 0 ? (

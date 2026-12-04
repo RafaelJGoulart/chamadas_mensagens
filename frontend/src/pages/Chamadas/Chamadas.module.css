@@ -11,6 +11,46 @@
   padding-bottom: 2px;
 }
 
+.resumoCard {
+  margin-bottom: var(--s4);
+}
+
+.resumo {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s5);
+}
+
+.resumoLista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.resumoLista li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+
+.resumoLista strong {
+  margin-left: auto;
+  color: var(--text);
+  font-size: 1.1rem;
+}
+
+@media (max-width: 640px) {
+  .resumo {
+    grid-template-columns: 1fr;
+  }
+}
+
 .legenda {
   display: flex;
   flex-wrap: wrap;

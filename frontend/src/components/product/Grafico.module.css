@@ -1,0 +1,32 @@
+.grafico {
+  width: 100%;
+  min-width: 0;
+}
+
+.grafico :global(.apexcharts-canvas) {
+  margin: 0 auto;
+}
+
+.grafico :global(.apexcharts-tooltip) {
+  border: 1px solid var(--border) !important;
+  border-radius: var(--r-md) !important;
+  box-shadow: var(--sh-2) !important;
+  font-family: var(--font) !important;
+}
+
+.grafico :global(.apexcharts-tooltip-title) {
+  border-bottom: 1px solid var(--border) !important;
+  font-weight: 600 !important;
+}
+
+.grafico :global(.apexcharts-xaxistooltip),
+.grafico :global(.apexcharts-yaxistooltip) {
+  border: 1px solid var(--border) !important;
+  border-radius: var(--r-sm) !important;
+  color: var(--text) !important;
+}
+
+.grafico :global(.apexcharts-xaxistooltip-bottom::after),
+.grafico :global(.apexcharts-xaxistooltip-bottom::before) {
+  border-bottom-color: var(--surface) !important;
+}

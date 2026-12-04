@@ -10,33 +10,33 @@
 /* ========== TOKENS ========== */
 :root{
   --font:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --bg:#f7f8f7; --surface:#fff; --surface-2:#f0f2f0; --border:#dfe4e0; --border-strong:#c3cbc5;
-  --text:#14201a; --text-2:#4d5b53; --text-3:#7a877f;
-  --brand:#16a34a; --brand-hover:#128a3f; --brand-press:#0f7435; --brand-soft:#e3f5ea; --on-brand:#fff;
+  --bg:#f6f8fb; --surface:#fff; --surface-2:#eef2f8; --border:#dde4ee; --border-strong:#c3cddd;
+  --text:#131c2b; --text-2:#4b5a6e; --text-3:#78879a;
+  --brand:#2563eb; --brand-hover:#1d4ed8; --brand-press:#1e40af; --brand-soft:#e6eefc; --on-brand:#fff;
   --ok:#16a34a; --ok-soft:#e3f5ea; --warn:#b7791f; --warn-soft:#fbf1dc;
-  --err:#d1362f; --err-soft:#fce9e8; --info:#2563eb; --info-soft:#e6eefc;
-  --focus:0 0 0 3px rgba(22,163,74,.35);
+  --err:#d1362f; --err-soft:#fce9e8; --info:#0284c7; --info-soft:#e0f2fe;
+  --focus:0 0 0 3px rgba(37,99,235,.35);
   --r-sm:6px; --r-md:10px; --r-lg:16px; --r-full:999px;
-  --sh-1:0 1px 2px rgba(20,32,26,.06); --sh-2:0 8px 24px rgba(20,32,26,.10);
+  --sh-1:0 1px 2px rgba(15,23,42,.06); --sh-2:0 8px 24px rgba(15,23,42,.10);
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
 }
 [data-theme="dark"]{
-  --bg:#0d1210; --surface:#141b17; --surface-2:#1b2420; --border:#26332c; --border-strong:#364539;
-  --text:#e8efea; --text-2:#a3b2a9; --text-3:#6f7f75;
-  --brand:#34d070; --brand-hover:#4fdc86; --brand-press:#27b95f; --brand-soft:#16301f; --on-brand:#06210f;
+  --bg:#0b111a; --surface:#131b26; --surface-2:#1a2432; --border:#263241; --border-strong:#36465b;
+  --text:#e7eef8; --text-2:#a2b1c3; --text-3:#6e7f94;
+  --brand:#6b9bff; --brand-hover:#8bb2ff; --brand-press:#5a8af0; --brand-soft:#18233d; --on-brand:#071224;
   --ok:#34d070; --ok-soft:#16301f; --warn:#e2b04a; --warn-soft:#33290f;
-  --err:#f26d65; --err-soft:#381a18; --info:#6b9bff; --info-soft:#18233d;
-  --focus:0 0 0 3px rgba(52,208,112,.4);
+  --err:#f26d65; --err-soft:#381a18; --info:#38bdf8; --info-soft:#0c2a3d;
+  --focus:0 0 0 3px rgba(107,155,255,.4);
   --sh-1:0 1px 2px rgba(0,0,0,.4); --sh-2:0 8px 24px rgba(0,0,0,.5);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0d1210; --surface:#141b17; --surface-2:#1b2420; --border:#26332c; --border-strong:#364539;
-    --text:#e8efea; --text-2:#a3b2a9; --text-3:#6f7f75;
-    --brand:#34d070; --brand-hover:#4fdc86; --brand-press:#27b95f; --brand-soft:#16301f; --on-brand:#06210f;
+    --bg:#0b111a; --surface:#131b26; --surface-2:#1a2432; --border:#263241; --border-strong:#36465b;
+    --text:#e7eef8; --text-2:#a2b1c3; --text-3:#6e7f94;
+    --brand:#6b9bff; --brand-hover:#8bb2ff; --brand-press:#5a8af0; --brand-soft:#18233d; --on-brand:#071224;
     --ok:#34d070; --ok-soft:#16301f; --warn:#e2b04a; --warn-soft:#33290f;
-    --err:#f26d65; --err-soft:#381a18; --info:#6b9bff; --info-soft:#18233d;
-    --focus:0 0 0 3px rgba(52,208,112,.4);
+    --err:#f26d65; --err-soft:#381a18; --info:#38bdf8; --info-soft:#0c2a3d;
+    --focus:0 0 0 3px rgba(107,155,255,.4);
   }
 }
 
@@ -201,7 +201,7 @@ section{margin-top:72px}
 
 <main>
   <h1>Design system do painel do cursinho</h1>
-  <p class="lead">Base visual para enviar mensagens aos alunos e lançar chamadas. Neutros calmos, verde só onde há ação ou confirmação, e os mesmos tokens nos temas claro e escuro.</p>
+  <p class="lead">Base visual para enviar mensagens aos alunos e lançar chamadas. Neutros calmos, azul só onde há ação ou confirmação, e os mesmos tokens nos temas claro e escuro.</p>
 
   <!-- CORES -->
   <section id="cores">
@@ -209,10 +209,10 @@ section{margin-top:72px}
     <div class="stack">
       <div><h3 style="margin-bottom:var(--s3)">Marca</h3>
         <div class="grid">
-          <div class="sw"><i style="background:var(--brand)"></i><div><b>Verde principal</b><span>--brand</span></div></div>
-          <div class="sw"><i style="background:var(--brand-hover)"></i><div><b>Verde hover</b><span>--brand-hover</span></div></div>
-          <div class="sw"><i style="background:var(--brand-press)"></i><div><b>Verde pressionado</b><span>--brand-press</span></div></div>
-          <div class="sw"><i style="background:var(--brand-soft)"></i><div><b>Verde suave</b><span>--brand-soft</span></div></div>
+          <div class="sw"><i style="background:var(--brand)"></i><div><b>Azul principal</b><span>--brand</span></div></div>
+          <div class="sw"><i style="background:var(--brand-hover)"></i><div><b>Azul hover</b><span>--brand-hover</span></div></div>
+          <div class="sw"><i style="background:var(--brand-press)"></i><div><b>Azul pressionado</b><span>--brand-press</span></div></div>
+          <div class="sw"><i style="background:var(--brand-soft)"></i><div><b>Azul suave</b><span>--brand-soft</span></div></div>
         </div></div>
       <div><h3 style="margin-bottom:var(--s3)">Neutros</h3>
         <div class="grid">
@@ -264,7 +264,7 @@ section{margin-top:72px}
 
   <!-- BOTÕES -->
   <section id="botoes">
-    <div class="sec-head"><h2>Botões</h2><p>Quatro variantes, seis estados e três tamanhos. O verde fica reservado à ação principal da tela.</p></div>
+    <div class="sec-head"><h2>Botões</h2><p>Quatro variantes, seis estados e três tamanhos. O azul fica reservado à ação principal da tela.</p></div>
     <div class="panel stack">
       <div class="states">
         <div><small>Normal</small><button class="btn btn-primary">Enviar mensagem</button></div>
@@ -308,7 +308,7 @@ section{margin-top:72px}
 
   <!-- FORMULÁRIOS -->
   <section id="formularios">
-    <div class="sec-head"><h2>Formulários</h2><p>Campos de 42 px de altura, foco verde visível e mensagens de erro que dizem como corrigir.</p></div>
+    <div class="sec-head"><h2>Formulários</h2><p>Campos de 42 px de altura, foco azul visível e mensagens de erro que dizem como corrigir.</p></div>
     <div class="grid-2">
       <div class="panel stack" style="gap:var(--s4)">
         <div class="field"><label for="f1">Assunto</label><input id="f1" class="input" placeholder="Ex.: Aviso sobre a prova de sábado"></div>

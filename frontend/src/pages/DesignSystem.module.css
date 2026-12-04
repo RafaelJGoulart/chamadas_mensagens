@@ -138,6 +138,12 @@
   gap: var(--s4);
 }
 
+.graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--s4);
+}
+
 @media (max-width: 640px) {
   .secoes {
     gap: var(--s4);

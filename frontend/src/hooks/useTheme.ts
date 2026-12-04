@@ -27,7 +27,7 @@ export function useTheme() {
       'meta[name="theme-color"]',
     );
     if (meta) {
-      meta.content = tema === "escuro" ? "#0d1210" : "#f7f8f7";
+      meta.content = tema === "escuro" ? "#0b111a" : "#f6f8fb";
     }
   }, [tema]);
 

@@ -5,8 +5,10 @@ import { Button } from "../../components/base/Button";
 import { Icon } from "../../components/base/Icon";
 import { Card } from "../../components/layout/Card";
 import { PageHeader } from "../../components/layout/PageHeader";
+import { Grafico, coresDoGrafico } from "../../components/product/Grafico";
 import { MonthYearFilter } from "../../components/product/MonthYearFilter";
 import { useApiQuery } from "../../hooks/useApi";
+import { useTemaAtual } from "../../hooks/useTemaAtual";
 import styles from "./Relatorios.module.css";
 
 interface TurmaFrequencia {
@@ -79,6 +81,15 @@ export function ListarRelatoriosPage() {
   );
 
   const turmas = frequencia.data ?? [];
+  const turmasComDados = turmas.filter((turma) => turma.total_presencas > 0);
+  const turmasFrequentes = turmasComDados.filter(
+    (turma) => turma.acima_50pct,
+  ).length;
+  const turmasAtencao = turmasComDados.length - turmasFrequentes;
+  const turmasSemDados = turmas.length - turmasComDados.length;
+  const alunosAusentes = ausentes.data?.alunos ?? [];
+  const tema = useTemaAtual();
+  const cores = coresDoGrafico(tema);
 
   function baixarPdf() {
     setBaixando(true);
@@ -133,7 +144,108 @@ export function ListarRelatoriosPage() {
         </Card>
       </div>
 
-      <Card title="Frequência por turma">
+      <div className={styles.graficos}>
+        <Card title="Frequência por turma">
+          {frequencia.isPending ? (
+            <p className={styles.estado}>Carregando…</p>
+          ) : frequencia.isError ? (
+            <Alert
+              variant="danger"
+              title="Não foi possível carregar a frequência"
+            >
+              Verifique se o servidor está rodando e tente novamente.
+            </Alert>
+          ) : turmasComDados.length === 0 ? (
+            <p className={styles.estado}>
+              Nenhuma turma ativa com chamadas lançadas.
+            </p>
+          ) : (
+            <Grafico
+              tipo="bar"
+              altura={320}
+              rotulo="Percentual de frequência de cada turma"
+              series={[
+                {
+                  name: "Frequência",
+                  data: turmasComDados.map((turma) => turma.frequencia),
+                },
+              ]}
+              opcoes={{
+                xaxis: {
+                  categories: turmasComDados.map((turma) => turma.nome),
+                },
+                yaxis: {
+                  min: 0,
+                  max: 100,
+                  labels: {
+                    formatter: (valor) => `${Math.round(valor)}%`,
+                  },
+                },
+                tooltip: {
+                  y: { formatter: (valor) => `${Number(valor ?? 0).toFixed(1)}%` },
+                },
+                fill: {
+                  type: "gradient",
+                  gradient: {
+                    shadeIntensity: 0.25,
+                    opacityFrom: 1,
+                    opacityTo: 0.8,
+                    stops: [0, 100],
+                  },
+                },
+              }}
+            />
+          )}
+        </Card>
+
+        <Card title="Turmas por situação">
+          {frequencia.isPending ? (
+            <p className={styles.estado}>Carregando…</p>
+          ) : frequencia.isError ? (
+            <Alert
+              variant="danger"
+              title="Não foi possível carregar a frequência"
+            >
+              Verifique se o servidor está rodando e tente novamente.
+            </Alert>
+          ) : turmas.length === 0 ? (
+            <p className={styles.estado}>Nenhuma turma ativa cadastrada.</p>
+          ) : (
+            <Grafico
+              tipo="donut"
+              altura={320}
+              rotulo="Quantidade de turmas frequentes, em atenção e sem dados"
+              series={[turmasFrequentes, turmasAtencao, turmasSemDados]}
+              opcoes={{
+                labels: ["Frequentes", "Atenção", "Sem dados"],
+                colors: [cores.verde, cores.amarelo, cores.neutro],
+                legend: { position: "bottom" },
+                stroke: { width: 2, colors: [cores.fundo] },
+                plotOptions: {
+                  pie: {
+                    donut: {
+                      size: "72%",
+                      labels: {
+                        show: true,
+                        total: {
+                          show: true,
+                          label: "Turmas",
+                          formatter: () => String(turmas.length),
+                        },
+                      },
+                    },
+                  },
+                },
+                tooltip: {
+                  y: { formatter: (valor) => `${valor} turma(s)` },
+                },
+              }}
+            />
+          )}
+        </Card>
+      </div>
+
+      <Card title="Detalhe por turma">
         {frequencia.isPending ? (
           <p className={styles.estado}>Carregando…</p>
         ) : frequencia.isError ? (
@@ -192,19 +304,44 @@ export function ListarRelatoriosPage() {
             <Alert variant="danger" title="Erro ao carregar">
               Tente novamente em instantes.
             </Alert>
-          ) : (ausentes.data?.alunos.length ?? 0) === 0 ? (
+          ) : alunosAusentes.length === 0 ? (
             <p className={styles.estado}>Nenhuma ausência registrada.</p>
           ) : (
-            <ul className={styles.lista}>
-              {ausentes.data?.alunos.map((aluno) => (
-                <li key={aluno.id}>
-                  <span>{aluno.nome}</span>
-                  <Badge variant="warning" dot={false}>
-                    {aluno.total_faltas} falta(s)
-                  </Badge>
-                </li>
-              ))}
-            </ul>
+            <Grafico
+              tipo="bar"
+              altura={Math.max(240, alunosAusentes.length * 36)}
+              rotulo="Alunos com mais ausências registradas"
+              series={[
+                {
+                  name: "Ausências",
+                  data: alunosAusentes.map((aluno) => aluno.total_faltas),
+                },
+              ]}
+              opcoes={{
+                colors: [cores.vermelho],
+                plotOptions: {
+                  bar: {
+                    horizontal: true,
+                    borderRadius: 5,
+                    borderRadiusApplication: "end",
+                    barHeight: "62%",
+                  },
+                },
+                dataLabels: {
+                  enabled: true,
+                  formatter: (valor) => String(Math.round(Number(valor))),
+                },
+                xaxis: {
+                  categories: alunosAusentes.map((aluno) => aluno.nome),
+                  labels: {
+                    formatter: (valor) => String(Math.round(Number(valor))),
+                  },
+                },
+                tooltip: {
+                  y: { formatter: (valor) => `${valor} falta(s)` },
+                },
+              }}
+            />
           )}
         </Card>
 

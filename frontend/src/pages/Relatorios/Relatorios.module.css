@@ -9,6 +9,19 @@
   margin-bottom: var(--s5);
 }
 
+.graficos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: var(--s4);
+  margin-bottom: var(--s5);
+}
+
+@media (max-width: 960px) {
+  .graficos {
+    grid-template-columns: 1fr;
+  }
+}
+
 .rotulo {
   display: block;
   color: var(--text-3);

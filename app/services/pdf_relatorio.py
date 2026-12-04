@@ -25,8 +25,8 @@ from reportlab.platypus import (
 
 PASTA_FONTES = Path(__file__).resolve().parent.parent / "static" / "fonts"
 
-EMERALD = colors.HexColor("#10b981")
-EMERALD_ESCURA = colors.HexColor("#059669")
+AZUL = colors.HexColor("#2563eb")
+AZUL_ESCURA = colors.HexColor("#1d4ed8")
 INK = colors.HexColor("#1a2233")
 MUTED = colors.HexColor("#6b7686")
 LINHA = colors.HexColor("#dde3eb")
@@ -92,7 +92,7 @@ def _estilos():
             fontName="Lato-Bold",
             fontSize=12,
             leading=16,
-            textColor=EMERALD_ESCURA,
+            textColor=AZUL_ESCURA,
             spaceBefore=8,
             spaceAfter=2,
         ),
@@ -182,11 +182,11 @@ def _cartao(estilos, valor, rotulo, cor, texto_cor):
 def _bloco_cartoes(estilos, dados):
     cards = [
         _cartao(estilos, dados["total_alunos"], "TOTAL DE ALUNOS",
-                EMERALD_ESCURA, colors.white),
+                AZUL_ESCURA, colors.white),
         _cartao(estilos, dados["casos_coordenacao"], "CASOS DE COORDENAÇÃO",
                 AMARELO, INK),
         _cartao(estilos, dados["alunos_frequentes"], "ALUNOS FREQUENTES",
-                EMERALD, colors.white),
+                VERDE, colors.white),
         _cartao(estilos, dados["alunos_ausentes"], "ALUNOS AUSENTES",
                 VERMELHO, INK),
         _cartao(estilos, dados["alunos_sem_dados"], "SEM DADOS NO MÊS",
@@ -294,7 +294,7 @@ def _tabela_turmas(estilos, dados):
     ]
     tabela = Table(linhas, colWidths=larguras, repeatRows=1)
     estilo = [
-        ("BACKGROUND", (0, 0), (-1, 0), EMERALD_ESCURA),
+        ("BACKGROUND", (0, 0), (-1, 0), AZUL_ESCURA),
         ("ALIGN", (1, 0), (-1, -1), "CENTER"),
         ("ALIGN", (0, 0), (0, -1), "LEFT"),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
@@ -358,7 +358,7 @@ def gerar_pdf(dados):
         )
     )
     historia.append(Spacer(1, 3 * mm))
-    historia.append(HRFlowable(width="100%", thickness=2, color=EMERALD))
+    historia.append(HRFlowable(width="100%", thickness=2, color=AZUL))
     historia.append(Spacer(1, 5 * mm))
 
     historia.append(Paragraph("Resumo geral", estilos["h2"]))

@@ -257,6 +257,7 @@ SistemaChamadas/
 
 - Python, Flask, Flask-SQLAlchemy, SQLite
 - React, TypeScript, Vite, React Router e TanStack Query
+- ApexCharts (licença comunitária gratuita) para gráficos, empacotado localmente
 - CSS Modules com tokens em CSS variables (tema claro/escuro)
 - Ícones Feather gerados para componentes React
 

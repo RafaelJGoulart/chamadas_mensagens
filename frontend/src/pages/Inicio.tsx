@@ -6,8 +6,10 @@ import { Icon } from "../components/base/Icon";
 import { Card } from "../components/layout/Card";
 import { PageHeader } from "../components/layout/PageHeader";
 import { ClassCard } from "../components/product/ClassCard";
+import { Grafico, coresDoGrafico } from "../components/product/Grafico";
 import { MonthYearFilter } from "../components/product/MonthYearFilter";
 import { useApiQuery } from "../hooks/useApi";
+import { useTemaAtual } from "../hooks/useTemaAtual";
 import styles from "./Inicio.module.css";
 
 interface Saude {
@@ -81,7 +83,13 @@ export function InicioPage() {
   );
 
   const turmas = mensal.data?.por_turma ?? [];
+  const turmasComPercentual = turmas.filter(
+    (turma): turma is TurmaMes & { percentual: number } =>
+      turma.percentual !== null,
+  );
   const recentes = (chamadas.data?.chamadas ?? []).slice(0, 5);
+  const tema = useTemaAtual();
+  const cores = coresDoGrafico(tema);
 
   return (
     <>
@@ -159,7 +167,110 @@ export function InicioPage() {
         </Card>
       </div>
 
-      <Card title="Frequência por turma no mês">
+      <div className={styles.graficos}>
+        <Card title="Frequência por turma no mês">
+          {mensal.isPending ? (
+            <p className={styles.estado}>Carregando…</p>
+          ) : mensal.isError ? (
+            <Alert variant="danger" title="Não foi possível carregar o resumo">
+              Tente novamente em instantes.
+            </Alert>
+          ) : turmasComPercentual.length === 0 ? (
+            <p className={styles.estado}>
+              Nenhuma turma com chamadas nesse período.
+            </p>
+          ) : (
+            <Grafico
+              tipo="bar"
+              altura={300}
+              rotulo="Percentual de frequência por turma no mês"
+              series={[
+                {
+                  name: "Frequência",
+                  data: turmasComPercentual.map((turma) => turma.percentual),
+                },
+              ]}
+              opcoes={{
+                xaxis: {
+                  categories: turmasComPercentual.map(
+                    (turma) => turma.turma_nome,
+                  ),
+                },
+                yaxis: {
+                  min: 0,
+                  max: 100,
+                  labels: {
+                    formatter: (valor) => `${Math.round(valor)}%`,
+                  },
+                },
+                tooltip: {
+                  y: { formatter: (valor) => `${Number(valor ?? 0).toFixed(1)}%` },
+                },
+                fill: {
+                  type: "gradient",
+                  gradient: {
+                    shadeIntensity: 0.25,
+                    opacityFrom: 1,
+                    opacityTo: 0.8,
+                    stops: [0, 100],
+                  },
+                },
+              }}
+            />
+          )}
+        </Card>
+
+        <Card title="Situação dos alunos no mês">
+          {mensal.isPending ? (
+            <p className={styles.estado}>Carregando…</p>
+          ) : mensal.isError ? (
+            <Alert variant="danger" title="Não foi possível carregar o resumo">
+              Tente novamente em instantes.
+            </Alert>
+          ) : (mensal.data?.total_alunos_com_dados ?? 0) === 0 ? (
+            <p className={styles.estado}>Sem chamadas no período.</p>
+          ) : (
+            <Grafico
+              tipo="donut"
+              altura={300}
+              rotulo="Distribuição dos alunos entre frequentes e abaixo de 50%"
+              series={[
+                mensal.data?.alunos_frequentes ?? 0,
+                mensal.data?.alunos_abaixo ?? 0,
+              ]}
+              opcoes={{
+                labels: ["Frequentes", "Abaixo de 50%"],
+                colors: [cores.verde, cores.amarelo],
+                legend: { position: "bottom" },
+                stroke: { width: 2, colors: [cores.fundo] },
+                plotOptions: {
+                  pie: {
+                    donut: {
+                      size: "72%",
+                      labels: {
+                        show: true,
+                        total: {
+                          show: true,
+                          label: "Com dados",
+                          formatter: () =>
+                            String(
+                              mensal.data?.total_alunos_com_dados ?? 0,
+                            ),
+                        },
+                      },
+                    },
+                  },
+                },
+                tooltip: {
+                  y: { formatter: (valor) => `${valor} aluno(s)` },
+                },
+              }}
+            />
+          )}
+        </Card>
+      </div>
+
+      <Card title="Turmas do mês">
         {mensal.isPending ? (
           <p className={styles.estado}>Carregando…</p>
         ) : mensal.isError ? (

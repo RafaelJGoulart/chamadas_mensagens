@@ -23,11 +23,13 @@ import { AttendanceForm } from "../components/product/AttendanceForm";
 import { AttendanceMatrix } from "../components/product/AttendanceMatrix";
 import { AttendanceCheckbox } from "../components/product/AttendanceCheckbox";
 import { ClassCard } from "../components/product/ClassCard";
+import { Grafico, coresDoGrafico } from "../components/product/Grafico";
 import { MonthYearFilter } from "../components/product/MonthYearFilter";
 import { RowActions } from "../components/product/RowActions";
 import { SearchBar } from "../components/product/SearchBar";
 import { WhatsAppModal } from "../components/product/WhatsAppModal";
 import { useTableFilter } from "../hooks/useTableFilter";
+import { useTemaAtual } from "../hooks/useTemaAtual";
 import { useToast } from "../hooks/useToast";
 import type {
   AlunoResumo,
@@ -126,6 +128,8 @@ export function DesignSystemPage() {
   const [filtro, setFiltro] = useState({ mes: 12, ano: 2026 });
   const [presenca, setPresenca] = useState<EstadoPresenca>("frequente");
   const [matriz, setMatriz] = useState<LinhaMatriz[]>(MATRIZ_INICIAL);
+  const tema = useTemaAtual();
+  const cores = coresDoGrafico(tema);
 
   const busca = useTableFilter(ALUNOS, [
     (aluno) => aluno.nome,
@@ -570,6 +574,62 @@ export function DesignSystemPage() {
               subtitulo="Informática · Sábado · 9h"
               percentual={null}
               detalhe="Sem chamadas em dezembro"
+            />
+          </div>
+        </Card>
+
+        <Card title="Gráficos (ApexCharts)">
+          <div className={styles.graficos}>
+            <Grafico
+              tipo="bar"
+              altura={260}
+              rotulo="Exemplo de frequência por turma em gráfico de barras"
+              series={[
+                { name: "Frequência", data: [94, 78, 62] },
+              ]}
+              opcoes={{
+                xaxis: { categories: ["Turma 3A", "Turma 3B", "Turma 2A"] },
+                yaxis: {
+                  min: 0,
+                  max: 100,
+                  labels: {
+                    formatter: (valor) => `${Math.round(valor)}%`,
+                  },
+                },
+                tooltip: {
+                  y: { formatter: (valor) => `${Number(valor ?? 0).toFixed(1)}%` },
+                },
+              }}
+            />
+            <Grafico
+              tipo="donut"
+              altura={260}
+              rotulo="Exemplo de distribuição de presenças em gráfico de rosca"
+              series={[18, 4, 3]}
+              opcoes={{
+                labels: ["Frequente", "Reposição", "Ausente"],
+                colors: [cores.verde, cores.amarelo, cores.vermelho],
+                legend: { position: "bottom" },
+                stroke: { width: 2, colors: [cores.fundo] },
+                plotOptions: {
+                  pie: {
+                    donut: {
+                      size: "70%",
+                      labels: {
+                        show: true,
+                        total: {
+                          show: true,
+                          label: "Presenças",
+                          formatter: () => "25",
+                        },
+                      },
+                    },
+                  },
+                },
+                tooltip: {
+                  y: { formatter: (valor) => `${valor} registro(s)` },
+                },
+              }}
             />
           </div>
         </Card>
