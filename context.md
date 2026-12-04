@@ -76,7 +76,7 @@ SistemaChamadas/
 │   │   ├── components/layout/   → AppShell, PageHeader, Card, EmptyState,
 │   │   │                          DataTable, Tabs, Modal, ConfirmDialog
 │   │   ├── components/product/  → SearchBar, MonthYearFilter, RowActions,
-│   │   │                          AttendanceMenu, AttendanceMatrix,
+│   │   │                          AttendanceCheckbox, AttendanceMatrix,
 │   │   │                          AttendanceForm, ProgressBar, ClassCard,
 │   │   │                          WhatsAppModal
 │   │   ├── hooks/               → useTheme, useApi, useTableFilter, useToast

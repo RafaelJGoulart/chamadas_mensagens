@@ -300,6 +300,9 @@ export function MatrizChamadaPage() {
               <span className={`${styles.amostra} ${styles.vermelha}`} />
               Ausente
             </span>
+            <span className={styles.dica}>
+              Clique para alternar · botão direito para escolher
+            </span>
           </p>
 
           <AttendanceMatrix

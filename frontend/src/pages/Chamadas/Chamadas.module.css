@@ -28,6 +28,12 @@
   gap: var(--s1);
 }
 
+.dica {
+  margin-left: auto;
+  color: var(--text-3);
+  font-size: 0.75rem;
+}
+
 .amostra {
   display: inline-block;
   width: 12px;
@@ -40,7 +46,7 @@
 }
 
 .amarela {
-  background: var(--info);
+  background: var(--warn);
 }
 
 .vermelha {

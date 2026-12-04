@@ -73,48 +73,7 @@ thead .nome {
 
 .celula {
   text-align: center !important;
-  min-width: 104px;
-}
-
-.estado {
-  width: 100%;
-  max-width: 108px;
-  height: 30px;
-  padding: 0 24px 0 var(--s2);
-  border: 1px solid transparent;
-  border-radius: var(--r-sm);
-  font: 600 0.75rem var(--font);
-  cursor: pointer;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 6px center;
-  background-size: 12px;
-}
-
-.estado:focus-visible {
-  outline: none;
-  box-shadow: var(--focus);
-}
-
-.estado:disabled {
-  cursor: default;
-  opacity: 0.8;
-}
-
-.frequente {
-  background-color: var(--ok-soft);
-  color: var(--ok);
-}
-
-.ausente {
-  background-color: var(--err-soft);
-  color: var(--err);
-}
-
-.reposicao {
-  background-color: var(--info-soft);
-  color: var(--info);
+  min-width: 64px;
 }
 
 .centro {

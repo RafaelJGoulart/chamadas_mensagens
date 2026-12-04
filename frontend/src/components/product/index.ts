@@ -7,7 +7,10 @@ export {
   AttendanceMatrix,
   type AttendanceMatrixProps,
 } from "./AttendanceMatrix";
-export { AttendanceMenu, type AttendanceMenuProps } from "./AttendanceMenu";
+export {
+  AttendanceCheckbox,
+  type AttendanceCheckboxProps,
+} from "./AttendanceCheckbox";
 export { ClassCard, type ClassCardProps } from "./ClassCard";
 export {
   MonthYearFilter,

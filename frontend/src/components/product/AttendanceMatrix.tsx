@@ -6,13 +6,8 @@ import type {
 } from "../../types/models";
 import { Badge } from "../base/Badge";
 import { Icon } from "../base/Icon";
+import { AttendanceCheckbox } from "./AttendanceCheckbox";
 import styles from "./AttendanceMatrix.module.css";
-
-const ROTULOS: Record<EstadoPresenca, string> = {
-  frequente: "Presente",
-  ausente: "Falta",
-  reposicao: "Reposição",
-};
 
 export interface AttendanceMatrixProps {
   chamadas: ChamadaResumo[];
@@ -39,8 +34,8 @@ function formatarDataCompleta(iso: string): string {
 
 /**
  * Matriz de presenças: alunos nas linhas, chamadas nas colunas.
- * Cada célula é um seletor nativo de três estados — acessível por teclado
- * e sem depender de clique direito.
+ * Cada célula é um checkbox colorido: vazio = ausente, verde = presente e
+ * amarelo = reposição. O menu de estados abre com o botão direito.
  */
 export function AttendanceMatrix({
   chamadas,
@@ -106,23 +101,15 @@ export function AttendanceMatrix({
                 const estado = linha.estados[indice] ?? "ausente";
                 return (
                   <td key={chamada.id} className={styles.celula}>
-                    <select
-                      className={`${styles.estado} ${styles[estado]}`}
-                      value={estado}
+                    <AttendanceCheckbox
+                      estado={estado}
+                      alunoNome={linha.aluno.nome}
+                      data={formatarDataCompleta(chamada.data)}
                       disabled={!onMudarEstado}
-                      aria-label={`Presença de ${linha.aluno.nome} em ${formatarDataCompleta(chamada.data)}`}
-                      onChange={(evento) =>
-                        onMudarEstado?.(
-                          linha.aluno.id,
-                          chamada.id,
-                          evento.target.value as EstadoPresenca,
-                        )
+                      onChange={(novo) =>
+                        onMudarEstado?.(linha.aluno.id, chamada.id, novo)
                       }
-                    >
-                      <option value="frequente">{ROTULOS.frequente}</option>
-                      <option value="ausente">{ROTULOS.ausente}</option>
-                      <option value="reposicao">{ROTULOS.reposicao}</option>
-                    </select>
+                    />
                   </td>
                 );
               })}

@@ -1,0 +1,137 @@
+.caixa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid var(--err);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.1s;
+}
+
+.caixa:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.caixa:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.caixa:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.ausente:hover:not(:disabled):not(:focus-visible) {
+  box-shadow: 0 0 0 3px var(--err-soft);
+}
+
+.frequente {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: var(--on-brand);
+}
+
+.frequente:hover:not(:disabled):not(:focus-visible) {
+  box-shadow: 0 0 0 3px var(--ok-soft);
+}
+
+.reposicao {
+  border-color: var(--warn);
+  background: var(--warn);
+  color: #241a04;
+}
+
+.reposicao:hover:not(:disabled):not(:focus-visible) {
+  box-shadow: 0 0 0 3px var(--warn-soft);
+}
+
+.marca {
+  display: block;
+  width: 6px;
+  height: 11px;
+  border: solid currentColor;
+  border-width: 0 3px 3px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.menu {
+  position: fixed;
+  z-index: var(--z-modal);
+  min-width: 184px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--sh-2);
+  animation: aparecer 0.12s ease-out;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  font: 600 0.8125rem var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover,
+.item:focus-visible {
+  outline: none;
+  background: var(--surface-2);
+}
+
+.amostra {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+}
+
+.amostraFrequente {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+
+.amostraReposicao {
+  border-color: var(--warn);
+  background: var(--warn);
+}
+
+.amostraAusente {
+  border-color: var(--err);
+  background: transparent;
+}
+
+.marcador {
+  margin-left: auto;
+  color: var(--text-2);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

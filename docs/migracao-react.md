@@ -63,7 +63,7 @@ frontend/
 │   ├── components/form/         # Field, Input, Select, Textarea, Checkbox, Radio, Toggle
 │   ├── components/layout/       # AppShell, PageHeader, Card, EmptyState, DataTable,
 │   │                            # Tabs, Modal, ConfirmDialog
-│   ├── components/product/      # SearchBar, MonthYearFilter, RowActions, AttendanceMenu,
+│   ├── components/product/      # SearchBar, MonthYearFilter, RowActions, AttendanceCheckbox,
 │   │                            # AttendanceMatrix, AttendanceForm, ProgressBar, ClassCard,
 │   │                            # WhatsAppModal
 │   ├── hooks/                   # useTheme, useApi, useTableFilter, useToast

@@ -21,7 +21,7 @@ import { PageHeader } from "../components/layout/PageHeader";
 import { Tabs } from "../components/layout/Tabs";
 import { AttendanceForm } from "../components/product/AttendanceForm";
 import { AttendanceMatrix } from "../components/product/AttendanceMatrix";
-import { AttendanceMenu } from "../components/product/AttendanceMenu";
+import { AttendanceCheckbox } from "../components/product/AttendanceCheckbox";
 import { ClassCard } from "../components/product/ClassCard";
 import { MonthYearFilter } from "../components/product/MonthYearFilter";
 import { RowActions } from "../components/product/RowActions";
@@ -498,9 +498,10 @@ export function DesignSystemPage() {
 
         <Card title="Presença por aluno">
           <div className={styles.linha}>
-            <AttendanceMenu
+            <AttendanceCheckbox
               alunoNome="Ana Martins"
-              valor={presenca}
+              data="17/09/2026"
+              estado={presenca}
               onChange={setPresenca}
             />
             <span className={styles.resultado}>Estado: {presenca}</span>
@@ -510,7 +511,8 @@ export function DesignSystemPage() {
         <Card title="Matriz de presenças" flush>
           <div className={styles.avisoMatriz}>
             <Alert variant="info">
-              Cada célula é um seletor de três estados, acessível por teclado.
+              Cada célula é um checkbox colorido. Clique alterna presente e
+              ausente; botão direito (ou Shift+F10) escolhe reposição.
             </Alert>
           </div>
           <AttendanceMatrix
