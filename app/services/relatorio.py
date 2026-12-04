@@ -39,7 +39,7 @@ def dados_relatorio(ano, mes):
     )
 
     # Só alunos ATIVOS contam: o resumo SQL pode incluir presenças de alunos
-    # inativos (ex.: não-ativos importados do F10 marcados como ausentes).
+    # inativos (ex.: não-ativos marcados como presentes na importação).
     alunos_com_dados = {
         aluno_id for aluno_id in por_aluno if aluno_id in por_id
     }

@@ -45,9 +45,9 @@ Sem login, sem nuvem, sem internet: tudo roda no computador em
   alunos, casos de coordenação, alunos frequentes/ausentes/sem dados no mês,
   a meta de presença (todos exceto coordenação) e o detalhamento por turma;
   fontes Lato (SIL OFL, uso comercial livre) embutidas em `app/static/fonts`;
-- **Importação de planilhas pela tela** (`/importacao`): envia os dois exports
-  (`Export_F10.xlsx` e `Export_F10 - Chamadas.xlsx`) e substitui os dados do
-  banco — com backup automático do banco atual em `backups/` antes de apagar;
+- **Importação de planilhas pela tela** (`/importacao`): envia as duas
+  planilhas (cadastro e chamadas) e substitui os dados do banco — com backup
+  automático do banco atual em `backups/` antes de apagar;
 - Aluno com sinalização para acompanhamento da coordenação (borda âmbar + badge).
 
 ### Regras principais
@@ -244,7 +244,7 @@ SistemaChamadas/
 ├── importar_excel.py        → importa as planilhas de exportação (CLI; mesmo código da tela /importacao)
 ├── seed_banco.py            → exportar/restaurar/resumo do banco (.sql em seed/)
 ├── seed/                    → cópias .sql do banco (somente local, fora do Git)
-├── Export_F10*.xlsx         → exports originais (fonte da importação, fora do Git)
+├── Export_*.xlsx            → planilhas de exportação (fonte da importação, fora do Git)
 ├── feather/                 → coleção original de ícones (fonte dos 26 em static/icons)
 ├── requirements.txt
 ├── .gitignore               → data/, backups/, seed/*.sql, *.xlsx, logs/ e frontend/dist/ fora do Git
@@ -306,12 +306,18 @@ Pelo **terminal** (mesma lógica):
 python importar_excel.py
 ```
 
-Limpa o banco e importa os exports `Export_F10.xlsx` (cadastro) e
-`Export_F10 - Chamadas.xlsx` (presenças do mês) que ficam na raiz (ou pela
-tela, sem precisar deles na raiz).
+Limpa o banco e importa as planilhas `Export_Alunos.xlsx` (cadastro) e
+`Export_Chamadas.xlsx` (presenças do mês) que ficam na raiz. Também é possível
+passar outros caminhos:
+
+```bat
+python importar_excel.py caminho\cadastro.xlsx caminho\chamadas.xlsx
+```
+
+Pela tela, não é preciso deixá-las na raiz.
 Regras: turmas nomeadas pelo código oficial da coluna "Turma"; matrícula ativa
-só com Status Contrato = "Ativo"; alunos não-ativos que o F10 marcou presentes
-entram como **ausentes**; telefones limpos e priorizando o responsável.
+só com Status Contrato = "Ativo"; alunos não-ativos marcados como presentes na
+planilha entram como **ausentes**; telefones limpos e priorizando o responsável.
 Re-executável (sempre parte de um banco vazio).
 
 > O banco em `data/sistema.db` começa vazio e é preenchido pela importação ou

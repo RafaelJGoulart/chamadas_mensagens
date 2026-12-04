@@ -96,7 +96,7 @@ SistemaChamadas/
 ├── importar_excel.py        → CLI de importação (usa o mesmo serviço da tela)
 ├── seed_banco.py            → exportar/restaurar/resumo do banco (.sql local)
 ├── seed/                    → cópias .sql do banco (fora do Git)
-├── Export_F10*.xlsx         → exports originais (fora do Git)
+├── Export_*.xlsx            → planilhas de exportação (fora do Git)
 ├── feather/                 → coleção original de ícones
 ├── requirements.txt
 ├── .gitignore               → data/, backups/, seed/*.sql, *.xlsx, logs/ e
@@ -229,12 +229,13 @@ válido (aluno e responsável). Sem número, a linha não oferece o botão.
 
 ## 9. Importação de planilhas (`/importacao`)
 
-- Recebe `Export_F10.xlsx` (cadastro) e `Export_F10 - Chamadas.xlsx`;
+- Recebe a planilha de cadastro e a planilha de chamadas (.xlsx);
 - **Substitui todos os dados** em um único commit (rollback em erro) e gera
   backup automático em `backups/sistema_pre_importacao_<data>.db`;
 - Regras: turma nomeada pelo código oficial; `dia_semana` derivado das datas;
   matrícula ativa só com Status Contrato = "Ativo"; aluno ativo se tiver
-  matrícula ativa; não-ativos presentes no F10 entram como **ausentes**;
+  matrícula ativa; não-ativos marcados como presentes na planilha entram como
+  **ausentes**;
   telefones limpos (`;`/`|`), priorizando o responsável com fallback para o aluno;
 - O CLI `importar_excel.py` usa o mesmo serviço.
 

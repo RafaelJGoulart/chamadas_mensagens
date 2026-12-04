@@ -31,7 +31,7 @@ export interface AttendanceCheckboxProps {
  * verde = presente e amarelo = reposição.
  *
  * Clique alterna entre presente e ausente. O menu de estados (para marcar
- * reposição) abre com o botão direito ou Shift+F10, como na interface antiga.
+ * reposição) abre com o botão direito ou Shift+Enter, como na interface antiga.
  */
 export function AttendanceCheckbox({
   estado,
@@ -127,7 +127,10 @@ export function AttendanceCheckbox({
           abrirMenu(evento.clientX, evento.clientY);
         }}
         onKeyDown={(evento) => {
-          if (evento.key === "ContextMenu" || (evento.shiftKey && evento.key === "F10")) {
+          if (
+            evento.key === "ContextMenu" ||
+            (evento.shiftKey && evento.key === "Enter")
+          ) {
             evento.preventDefault();
             abrirMenuPeloBotao();
           }

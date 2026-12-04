@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Importa os arquivos de exportação (Export_F10.xlsx e "Export_F10 - Chamadas.xlsx")
+"""Importa os arquivos de exportação (planilhas de cadastro e de chamadas)
 para o banco do Sistema de Chamadas, substituindo todos os dados atuais.
 
 Uso:
     python importar_excel.py
+    python importar_excel.py caminho_cadastro.xlsx caminho_chamadas.xlsx
 
 A lógica agora vive em app/services/importacao_excel.py e também está
 disponível pela tela Importação do sistema (rota /importacao).
@@ -22,19 +23,22 @@ sys.path.insert(0, str(RAIZ / "app"))
 from app import create_app  # noqa: E402
 from services.importacao_excel import importar  # noqa: E402
 
-CADASTRO = RAIZ / "Export_F10.xlsx"
-CHAMADAS = RAIZ / "Export_F10 - Chamadas.xlsx"
+CADASTRO = RAIZ / "Export_Alunos.xlsx"
+CHAMADAS = RAIZ / "Export_Chamadas.xlsx"
 
 
 def principal():
-    if not CADASTRO.exists():
-        sys.exit(f"Arquivo não encontrado: {CADASTRO}")
-    if not CHAMADAS.exists():
-        sys.exit(f"Arquivo não encontrado: {CHAMADAS}")
+    cadastro = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else CADASTRO
+    chamadas = Path(sys.argv[2]).expanduser() if len(sys.argv) > 2 else CHAMADAS
+
+    if not cadastro.exists():
+        sys.exit(f"Arquivo não encontrado: {cadastro}")
+    if not chamadas.exists():
+        sys.exit(f"Arquivo não encontrado: {chamadas}")
 
     app = create_app()
     with app.app_context():
-        resumo = importar(CADASTRO, CHAMADAS)
+        resumo = importar(cadastro, chamadas)
 
     print(f"turmas: {resumo['turmas']}")
     print(

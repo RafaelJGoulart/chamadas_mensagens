@@ -109,7 +109,7 @@ export function ImportarPlanilhasPage() {
             <Field
               label="Arquivo de cadastro"
               htmlFor="arquivo-cadastro"
-              hint="Export_F10.xlsx"
+              hint="Planilha com os dados dos alunos (.xlsx)"
               required
             >
               <input
@@ -125,7 +125,7 @@ export function ImportarPlanilhasPage() {
             <Field
               label="Arquivo de chamadas"
               htmlFor="arquivo-chamadas"
-              hint="Export_F10 - Chamadas.xlsx"
+              hint="Planilha com as presenças do mês (.xlsx)"
               required
             >
               <input

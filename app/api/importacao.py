@@ -25,17 +25,14 @@ def processar():
     if not _arquivo_valido(cadastro):
         return jsonify(
             {
-                "erro": "Selecione o arquivo de cadastro (Export_F10.xlsx).",
+                "erro": "Selecione a planilha de cadastro (.xlsx).",
                 "campos": {"cadastro": "Arquivo .xlsx obrigatório."},
             }
         ), 400
     if not _arquivo_valido(chamadas):
         return jsonify(
             {
-                "erro": (
-                    "Selecione o arquivo de chamadas "
-                    "(Export_F10 - Chamadas.xlsx)."
-                ),
+                "erro": "Selecione a planilha de chamadas (.xlsx).",
                 "campos": {"chamadas": "Arquivo .xlsx obrigatório."},
             }
         ), 400
