@@ -9,7 +9,7 @@ continue trabalhando sem precisar explorar o código do zero.
 
 Sistema **local** de chamadas e frequência para turmas de Informática.
 Usuário único (um professor), sem login, sem nuvem, sem APIs externas.
-Roda em `http://127.0.0.1:5000`.
+Roda em `http://127.0.0.1:5000`. **Versão atual: 2.0.0** (ver `CHANGELOG.md`).
 
 Tecnologias:
 
