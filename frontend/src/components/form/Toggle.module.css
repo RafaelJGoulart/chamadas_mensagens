@@ -1,0 +1,65 @@
+.bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.trilho {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  flex: none;
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: background 0.2s;
+  padding: 0;
+}
+
+.trilho[aria-checked="true"] {
+  background: var(--brand);
+}
+
+.trilho:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.trilho:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.bolinha {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--sh-1);
+  transition: transform 0.2s;
+}
+
+.trilho[aria-checked="true"] .bolinha {
+  transform: translateX(18px);
+}
+
+.label {
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.hint {
+  font-size: 0.8125rem;
+  color: var(--text-3);
+  margin-left: calc(42px + var(--s3));
+}

@@ -1,0 +1,15 @@
+.acoesCabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.erro {
+  padding: var(--s5);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}

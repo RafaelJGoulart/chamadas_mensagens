@@ -1,0 +1,85 @@
+.conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.previa {
+  white-space: pre-wrap;
+  padding: var(--s4);
+  background: var(--surface-2);
+  border-radius: var(--r-md);
+  font-size: 0.9375rem;
+  color: var(--text);
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.telefones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.telefone {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  text-decoration: none;
+  color: var(--text);
+}
+
+.telefone:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+}
+
+.telefone:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: var(--r-full);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.dados {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.dados span {
+  color: var(--text-2);
+}
+
+.abrir {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--brand);
+  white-space: nowrap;
+}
+
+.dica {
+  font-size: 0.8125rem;
+  color: var(--text-3);
+}
+
+@media (max-width: 480px) {
+  .abrir {
+    display: none;
+  }
+}

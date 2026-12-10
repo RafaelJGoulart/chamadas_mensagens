@@ -1,0 +1,175 @@
+.secoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+}
+
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.cores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--s4);
+}
+
+.cor {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  font-size: 0.875rem;
+}
+
+.cor code {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-3);
+  background: none;
+  padding: 0;
+}
+
+.amostra {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  flex: none;
+}
+
+.tipografia > * + * {
+  margin-top: var(--s3);
+}
+
+.secundario {
+  color: var(--text-2);
+}
+
+.legenda {
+  font-size: 0.8125rem;
+  color: var(--text-3);
+}
+
+.icones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--s3);
+}
+
+.gradeForm {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--s4);
+  align-items: start;
+}
+
+.gradeForm + .gradeForm {
+  margin-top: var(--s5);
+  padding-top: var(--s5);
+  border-top: 1px solid var(--border);
+}
+
+.coluna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.rotuloGrupo {
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.resultado {
+  margin-top: var(--s3);
+  font-size: 0.875rem;
+  color: var(--text-2);
+}
+
+.pessoa {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  font-weight: 500;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.rodapeTabela {
+  padding: var(--s4) var(--s5);
+  border-top: 1px solid var(--border);
+}
+
+.ajuda {
+  margin-top: var(--s3);
+  font-size: 0.8125rem;
+  color: var(--text-3);
+}
+
+.avisoMatriz {
+  padding: var(--s4) var(--s5) 0;
+}
+
+.gradeTurmas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--s4);
+}
+
+.graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--s4);
+}
+
+@media (max-width: 640px) {
+  .secoes {
+    gap: var(--s4);
+  }
+
+  .rodapeTabela {
+    padding: var(--s3) var(--s4);
+  }
+}
+
+
+.icone {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  color: var(--text-2);
+  font-size: 0.8125rem;
+}
+
+.icone code {
+  background: none;
+  padding: 0;
+  font-size: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

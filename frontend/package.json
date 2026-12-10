@@ -1,0 +1,28 @@
+{
+  "name": "sistema-chamadas-frontend",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "icones": "node scripts/gerar-icones.mjs"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.4",
+    "apexcharts": "^8.10.0",
+    "react": "^19.3.1",
+    "react-apexcharts": "^2.2.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

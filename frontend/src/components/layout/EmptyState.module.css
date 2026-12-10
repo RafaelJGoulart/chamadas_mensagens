@@ -1,0 +1,34 @@
+.vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--s2);
+  padding: var(--s7) var(--s5);
+  color: var(--text-2);
+}
+
+.icone {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  color: var(--text-3);
+  margin-bottom: var(--s2);
+}
+
+.titulo {
+  font-weight: 650;
+  color: var(--text);
+}
+
+.descricao {
+  max-width: 42ch;
+  font-size: 0.9375rem;
+}
+
+.acao {
+  margin-top: var(--s3);
+}

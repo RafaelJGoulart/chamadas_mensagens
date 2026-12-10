@@ -1,0 +1,91 @@
+/*
+ * Tokens do design system do cursinho.
+ * Tema claro é o padrão; o escuro troca apenas as variáveis.
+ */
+:root {
+  color-scheme: light;
+
+  --font: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --bg: #f6f8fb;
+  --surface: #fff;
+  --surface-2: #eef2f8;
+  --border: #dde4ee;
+  --border-strong: #c3cddd;
+
+  --text: #131c2b;
+  --text-2: #4b5a6e;
+  --text-3: #78879a;
+
+  --brand: #2563eb;
+  --brand-hover: #1d4ed8;
+  --brand-press: #1e40af;
+  --brand-soft: #e6eefc;
+  --on-brand: #fff;
+
+  --ok: #16a34a;
+  --ok-soft: #e3f5ea;
+  --warn: #b7791f;
+  --warn-soft: #fbf1dc;
+  --err: #d1362f;
+  --err-soft: #fce9e8;
+  --info: #0284c7;
+  --info-soft: #e0f2fe;
+
+  --focus: 0 0 0 3px rgba(37, 99, 235, 0.35);
+  --focus-err: 0 0 0 3px rgba(209, 54, 47, 0.3);
+
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-full: 999px;
+
+  --sh-1: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --sh-2: 0 8px 24px rgba(15, 23, 42, 0.1);
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+
+  --z-header: 10;
+  --z-modal: 50;
+}
+
+:root[data-theme="escuro"] {
+  color-scheme: dark;
+
+  --bg: #0b111a;
+  --surface: #131b26;
+  --surface-2: #1a2432;
+  --border: #263241;
+  --border-strong: #36465b;
+
+  --text: #e7eef8;
+  --text-2: #a2b1c3;
+  --text-3: #6e7f94;
+
+  --brand: #6b9bff;
+  --brand-hover: #8bb2ff;
+  --brand-press: #5a8af0;
+  --brand-soft: #18233d;
+  --on-brand: #071224;
+
+  --ok: #34d070;
+  --ok-soft: #16301f;
+  --warn: #e2b04a;
+  --warn-soft: #33290f;
+  --err: #f26d65;
+  --err-soft: #381a18;
+  --info: #38bdf8;
+  --info-soft: #0c2a3d;
+
+  --focus: 0 0 0 3px rgba(107, 155, 255, 0.4);
+  --focus-err: 0 0 0 3px rgba(242, 109, 101, 0.35);
+
+  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sh-2: 0 8px 24px rgba(0, 0, 0, 0.5);
+}

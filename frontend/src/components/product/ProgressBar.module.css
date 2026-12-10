@@ -1,0 +1,41 @@
+.bloco {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.trilho {
+  flex: 1;
+  height: 6px;
+  background: var(--surface-2);
+  border-radius: var(--r-full);
+  overflow: hidden;
+}
+
+.preenchimento {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.25s ease;
+}
+
+.ok {
+  background: var(--brand);
+}
+
+.warn {
+  background: var(--warn);
+}
+
+.err {
+  background: var(--err);
+}
+
+.valor {
+  min-width: 48px;
+  text-align: right;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}

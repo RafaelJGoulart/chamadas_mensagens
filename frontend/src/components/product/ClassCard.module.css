@@ -1,0 +1,52 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-1);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.titulo {
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.subtitulo {
+  font-size: 0.8125rem;
+  color: var(--text-3);
+  margin-top: 2px;
+}
+
+.legenda {
+  font-size: 0.8125rem;
+  color: var(--text-2);
+}
+
+.detalhe {
+  font-size: 0.8125rem;
+  color: var(--text-3);
+}
+
+.semDados {
+  font-size: 0.875rem;
+  color: var(--text-3);
+}
+
+.acao {
+  margin-top: auto;
+  padding-top: var(--s1);
+}
+
+.acao :global(a) {
+  text-decoration: none;
+}
