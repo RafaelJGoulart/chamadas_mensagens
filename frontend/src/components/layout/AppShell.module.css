@@ -51,13 +51,7 @@
 .logo {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
-  background: var(--brand);
-  color: var(--on-brand);
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 0.9rem;
+  display: block;
   flex: none;
 }
 

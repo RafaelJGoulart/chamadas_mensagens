@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { Icon } from "../base/Icon";
+import { Logo } from "./Logo";
 import { useTheme } from "../../hooks/useTheme";
 import styles from "./AppShell.module.css";
 
@@ -26,9 +27,7 @@ export function AppShell() {
 
       <header className={styles.header}>
         <NavLink to="/" className={styles.marca}>
-          <span className={styles.logo} aria-hidden="true">
-            C
-          </span>
+          <Logo size={28} className={styles.logo} />
           <span className={styles.nome}>Sistema de chamadas</span>
         </NavLink>
 

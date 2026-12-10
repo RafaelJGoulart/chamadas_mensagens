@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8" />
+    </marker>
+    <marker id="seta-azul" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2563eb" />
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="1198" height="658" rx="22" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2" />
+
+  <text x="48" y="52" font-size="20" font-weight="700" fill="#0f172a">Arquitetura</text>
+  <text x="48" y="77" font-size="13" fill="#64748b">Uma SPA, uma API e um arquivo SQLite — tudo na mesma máquina.</text>
+
+  <!-- Navegador -->
+  <rect x="48" y="104" width="320" height="428" rx="16" fill="#ffffff" stroke="#e2e8f0" />
+  <text x="72" y="140" font-size="11.5" font-weight="700" letter-spacing="1.6" fill="#2563eb">NAVEGADOR</text>
+  <text x="72" y="172" font-size="21" font-weight="700" fill="#0f172a">SPA React</text>
+  <text x="72" y="194" font-size="12.5" fill="#64748b">React 19 · TypeScript · Vite</text>
+
+  <rect x="72" y="214" width="272" height="186" rx="12" fill="#f8fafc" stroke="#e2e8f0" />
+  <g font-size="14" fill="#334155">
+    <circle cx="92" cy="240" r="3.5" fill="#2563eb" /><text x="106" y="245">Painel</text>
+    <circle cx="92" cy="272" r="3.5" fill="#2563eb" /><text x="106" y="277">Alunos</text>
+    <circle cx="92" cy="304" r="3.5" fill="#2563eb" /><text x="106" y="309">Chamadas</text>
+    <circle cx="92" cy="336" r="3.5" fill="#2563eb" /><text x="106" y="341">Relatórios</text>
+    <circle cx="92" cy="368" r="3.5" fill="#2563eb" /><text x="106" y="373">Contato</text>
+  </g>
+
+  <g font-size="11" font-weight="600" fill="#1d4ed8">
+    <rect x="72" y="418" width="96" height="26" rx="13" fill="#eff6ff" stroke="#bfdbfe" />
+    <text x="120" y="435" text-anchor="middle">TanStack Query</text>
+    <rect x="176" y="418" width="80" height="26" rx="13" fill="#eff6ff" stroke="#bfdbfe" />
+    <text x="216" y="435" text-anchor="middle">ApexCharts</text>
+    <rect x="264" y="418" width="80" height="26" rx="13" fill="#eff6ff" stroke="#bfdbfe" />
+    <text x="304" y="435" text-anchor="middle">CSS Modules</text>
+  </g>
+
+  <text x="72" y="478" font-size="12.5" fill="#64748b">Sem login · tema claro e escuro</text>
+
+  <!-- Flask -->
+  <rect x="440" y="104" width="320" height="428" rx="16" fill="#ffffff" stroke="#e2e8f0" />
+  <text x="464" y="140" font-size="11.5" font-weight="700" letter-spacing="1.6" fill="#4f46e5">SERVIDOR</text>
+  <text x="464" y="172" font-size="21" font-weight="700" fill="#0f172a">Flask 3.1</text>
+  <text x="464" y="194" font-size="12.5" fill="#64748b">API JSON em <tspan font-family="'Consolas', monospace" font-size="12">/api</tspan></text>
+
+  <rect x="464" y="214" width="272" height="150" rx="12" fill="#f8fafc" stroke="#e2e8f0" />
+  <g font-size="13.5" fill="#334155">
+    <text x="482" y="246">app/api — rotas REST</text>
+    <text x="482" y="284">app/services — regras</text>
+    <text x="482" y="322">app/models — SQLAlchemy</text>
+  </g>
+
+  <rect x="464" y="380" width="272" height="58" rx="10" fill="#fff7ed" stroke="#fed7aa" />
+  <text x="482" y="404" font-size="12.5" font-weight="700" fill="#9a3412">CSRF em toda escrita</text>
+  <text x="482" y="423" font-size="11.5" fill="#b45309">token em data/secret_key</text>
+
+  <text x="464" y="478" font-size="12" fill="#64748b">PDF (ReportLab) · XLSX (openpyxl)</text>
+
+  <!-- SQLite -->
+  <rect x="832" y="104" width="320" height="250" rx="16" fill="#ffffff" stroke="#e2e8f0" />
+  <text x="856" y="140" font-size="11.5" font-weight="700" letter-spacing="1.6" fill="#15803d">DADOS</text>
+  <text x="856" y="172" font-size="21" font-weight="700" fill="#0f172a">SQLite</text>
+  <text x="856" y="194" font-size="12.5" font-family="'Consolas', monospace" fill="#64748b">data/sistema.db</text>
+
+  <rect x="856" y="214" width="272" height="112" rx="12" fill="#f8fafc" stroke="#e2e8f0" />
+  <g font-size="13" fill="#334155">
+    <text x="874" y="244">cursos · turmas · matérias</text>
+    <text x="874" y="272">alunos · matrículas</text>
+    <text x="874" y="300">chamadas · presenças · contatos</text>
+  </g>
+
+  <!-- Arquivos -->
+  <rect x="832" y="378" width="320" height="154" rx="16" fill="#ffffff" stroke="#e2e8f0" />
+  <text x="856" y="414" font-size="11.5" font-weight="700" letter-spacing="1.6" fill="#0f766e">ARQUIVOS</text>
+  <text x="856" y="444" font-size="16.5" font-weight="700" fill="#0f172a">Backup e exportação</text>
+  <g font-size="12" fill="#475569">
+    <text x="856" y="470">backups/ — cópia automática</text>
+    <text x="856" y="492">seed/*.sql — banco portátil</text>
+    <text x="856" y="514">PDF gerado sob demanda</text>
+  </g>
+
+  <!-- Setas -->
+  <line x1="374" y1="306" x2="432" y2="306" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#seta)" />
+  <text x="404" y="284" font-size="10.5" font-weight="700" text-anchor="middle" fill="#2563eb">HTTP /api</text>
+  <text x="404" y="330" font-size="10.5" text-anchor="middle" fill="#64748b">JSON + CSRF</text>
+
+  <line x1="766" y1="282" x2="824" y2="282" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#seta)" />
+  <text x="796" y="264" font-size="10.5" text-anchor="middle" fill="#64748b">SQLAlchemy</text>
+
+  <!-- Rodapé -->
+  <rect x="48" y="556" width="1104" height="60" rx="14" fill="#eff6ff" stroke="#bfdbfe" />
+  <text x="600" y="582" font-size="13" font-weight="600" text-anchor="middle" fill="#1e3a8a">Tudo roda em 127.0.0.1:5000</text>
+  <text x="600" y="602" font-size="12" text-anchor="middle" fill="#3b82f6">sem CDN, fonte externa ou API de terceiros — o build é servido pelo próprio Flask</text>
+</svg>

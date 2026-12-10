@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="520" viewBox="0 0 1320 520" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="fk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8" />
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="1318" height="518" rx="22" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2" />
+  <text x="48" y="44" font-size="14" font-weight="600" fill="#334155">Relações principais</text>
+
+  <!-- Ligações -->
+  <g stroke="#94a3b8" stroke-width="1.6" fill="none">
+    <line x1="270" y1="120" x2="374" y2="120" marker-end="url(#fk)" />
+    <line x1="165" y1="174" x2="165" y2="304" marker-end="url(#fk)" />
+    <line x1="495" y1="218" x2="495" y2="304" marker-end="url(#fk)" />
+    <line x1="270" y1="370" x2="374" y2="370" marker-end="url(#fk)" />
+    <line x1="610" y1="105" x2="714" y2="105" marker-end="url(#fk)" />
+    <line x1="940" y1="105" x2="1044" y2="105" marker-end="url(#fk)" />
+    <line x1="630" y1="400" x2="754" y2="400" marker-end="url(#fk)" />
+    <path d="M1155 196 V260 H880 V304" marker-end="url(#fk)" />
+  </g>
+  <g font-size="10.5" font-weight="600" fill="#64748b">
+    <text x="322" y="112" text-anchor="middle">1:N</text>
+    <text x="173" y="244">1:N</text>
+    <text x="503" y="266">1:N</text>
+    <text x="322" y="362" text-anchor="middle">1:N</text>
+    <text x="665" y="97" text-anchor="middle">1:N</text>
+    <text x="995" y="97" text-anchor="middle">1:N</text>
+    <text x="695" y="392" text-anchor="middle">1:N</text>
+    <text x="1163" y="240">1:N</text>
+  </g>
+
+  <!-- Curso -->
+  <rect x="60" y="70" width="210" height="104" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+  <path d="M72 70 H258 A12 12 0 0 1 270 82 V108 H60 V82 A12 12 0 0 1 72 70 Z" fill="#2563eb" />
+  <text x="76" y="95" font-size="14" font-weight="700" fill="#ffffff">Curso</text>
+  <g font-size="12.5" fill="#475569">
+    <text x="76" y="134">nome</text>
+    <text x="76" y="156">descrição</text>
+  </g>
+
+  <!-- Turma -->
+  <rect x="380" y="70" width="230" height="148" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+  <path d="M392 70 H598 A12 12 0 0 1 610 82 V108 H380 V82 A12 12 0 0 1 392 70 Z" fill="#2563eb" />
+  <text x="396" y="95" font-size="14" font-weight="700" fill="#ffffff">Turma</text>
+  <g font-size="12.5" fill="#475569">
+    <text x="396" y="134">nome</text>
+    <text x="396" y="156">dia_semana · horários</text>
+    <text x="396" y="178">curso_id</text>
+  </g>
+
+  <!-- Matrícula -->
+  <rect x="720" y="70" width="220" height="126" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+  <path d="M732 70 H928 A12 12 0 0 1 940 82 V108 H720 V82 A12 12 0 0 1 732 70 Z" fill="#0ea5e9" />
+  <text x="736" y="95" font-size="14" font-weight="700" fill="#ffffff">Matrícula</text>
+  <g font-size="12.5" fill="#475569">
+    <text x="736" y="134">aluno_id · turma_id</text>
+    <text x="736" y="156">data_inicio · ativa</text>
+  </g>
+
+  <!-- Aluno -->
+  <rect x="1050" y="70" width="210" height="126" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+  <path d="M1062 70 H1248 A12 12 0 0 1 1260 82 V108 H1050 V82 A12 12 0 0 1 1062 70 Z" fill="#0891b2" />
+  <text x="1066" y="95" font-size="14" font-weight="700" fill="#ffffff">Aluno</text>
+  <g font-size="12.5" fill="#475569">
+    <text x="1066" y="134">nome</text>
+    <text x="1066" y="156">3 telefones · responsável</text>
+    <text x="1066" y="178">status</text>
+  </g>
+
+  <!-- Matéria -->
+  <rect x="60" y="310" width="210" height="126" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+  <path d="M72 310 H258 A12 12 0 0 1 270 322 V348 H60 V322 A12 12 0 0 1 72 310 Z" fill="#2563eb" />
+  <text x="76" y="335" font-size="14" font-weight="700" fill="#ffffff">Matéria</text>
+  <g font-size="12.5" fill="#475569">
+    <text x="76" y="374">nome</text>
+    <text x="76" y="396">curso_id</text>
+  </g>
+
+  <!-- Chamada -->
+  <rect x="380" y="310" width="250" height="170" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+  <path d="M392 310 H618 A12 12 0 0 1 630 322 V348 H380 V322 A12 12 0 0 1 392 310 Z" fill="#4f46e5" />
+  <text x="396" y="335" font-size="14" font-weight="700" fill="#ffffff">Chamada</text>
+  <g font-size="12.5" fill="#475569">
+    <text x="396" y="374">data</text>
+    <text x="396" y="396">conteúdo · observação</text>
+    <text x="396" y="418">turma_id · materia_id</text>
+  </g>
+
+  <!-- Presença -->
+  <rect x="760" y="310" width="230" height="148" rx="12" fill="#ffffff" stroke="#e2e8f0" />
+  <path d="M772 310 H978 A12 12 0 0 1 990 322 V348 H760 V322 A12 12 0 0 1 772 310 Z" fill="#15803d" />
+  <text x="776" y="335" font-size="14" font-weight="700" fill="#ffffff">Presença</text>
+  <g font-size="12.5" fill="#475569">
+    <text x="776" y="374">chamada_id · aluno_id</text>
+    <text x="776" y="396">estado (3 valores)</text>
+    <text x="776" y="418">única por chamada/aluno</text>
+  </g>
+
+  <!-- Regra -->
+  <rect x="1030" y="310" width="230" height="148" rx="12" fill="#eff6ff" stroke="#bfdbfe" />
+  <text x="1046" y="340" font-size="13.5" font-weight="700" fill="#1e3a8a">Frequência</text>
+  <text x="1046" y="366" font-size="11.5" fill="#1e40af">frequente + reposição</text>
+  <text x="1046" y="384" font-size="11.5" fill="#1e40af">÷ total de presenças</text>
+  <text x="1046" y="414" font-size="12" font-weight="700" fill="#1d4ed8">≥ 50% = frequente</text>
+  <text x="1046" y="434" font-size="11" fill="#3b82f6">ausente não conta</text>
+</svg>
