@@ -32,10 +32,10 @@ def processar():
     chamadas = request.files.get("chamadas")
 
     if not _arquivo_valido(cadastro):
-        flash("Selecione o arquivo de cadastro (Export_F10.xlsx).", "erro")
+        flash("Selecione o arquivo de cadastro (planilha de alunos, turmas e matrículas).", "erro")
         return render_template("importacao/listar.html", resultado=None)
     if not _arquivo_valido(chamadas):
-        flash("Selecione o arquivo de chamadas (Export_F10 - Chamadas.xlsx).", "erro")
+        flash("Selecione o arquivo de chamadas (planilha de presenças).", "erro")
         return render_template("importacao/listar.html", resultado=None)
 
     pasta = Path(tempfile.mkdtemp(prefix="importacao_"))

@@ -8,7 +8,7 @@
     <div class="pagina-cabecalho">
         <div>
             <p class="paginacao">Importação</p>
-            <h1>Importar dados do Microcamp</h1>
+            <h1>Importar dados de planilhas</h1>
         </div>
     </div>
 
@@ -17,9 +17,9 @@
         <div>
             <strong>Esta operação substitui todos os dados do sistema.</strong>
             Antes de importar, o banco atual é copiado automaticamente para a
-            pasta <code>backups/</code>. Envie os exports do Microcamp:
-            <em>Export_F10.xlsx</em> (cadastro) e <em>Export_F10 - Chamadas.xlsx</em>
-            (presenças).
+            pasta <code>backups/</code>. Envie as planilhas exportadas:
+            o arquivo de <em>cadastro</em> (alunos, turmas e matrículas) e o
+            arquivo de <em>chamadas</em> (presenças).
         </div>
     </div>
 
@@ -111,13 +111,13 @@
             <div class="campo">
                 <label for="cadastro">Arquivo de cadastro</label>
                 <input type="file" name="cadastro" id="cadastro" accept=".xlsx" required>
-                <p class="ajuda">Normalmente <em>Export_F10.xlsx</em> (alunos, turmas e matrículas).</p>
+                <p class="ajuda">É a planilha com os dados de alunos, turmas e matrículas.</p>
             </div>
 
             <div class="campo">
                 <label for="chamadas">Arquivo de chamadas</label>
                 <input type="file" name="chamadas" id="chamadas" accept=".xlsx" required>
-                <p class="ajuda">Normalmente <em>"Export_F10 - Chamadas.xlsx"</em> (presenças do mês).</p>
+                <p class="ajuda">É a planilha com as presenças do mês.</p>
             </div>
 
             <div class="form-acoes">
