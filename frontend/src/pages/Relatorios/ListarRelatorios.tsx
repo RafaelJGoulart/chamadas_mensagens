@@ -56,6 +56,7 @@ function hoje() {
 export function ListarRelatoriosPage() {
   const [periodo, setPeriodo] = useState(hoje);
   const [baixando, setBaixando] = useState(false);
+  const [baixandoMensagens, setBaixandoMensagens] = useState(false);
 
   const opcoes = useApiQuery<Opcoes>(["opcoes"], "/api/opcoes");
   const meses = opcoes.data?.meses ?? [];
@@ -98,6 +99,12 @@ export function ListarRelatoriosPage() {
     window.setTimeout(() => setBaixando(false), 1200);
   }
 
+  function baixarMensagensEnviadas() {
+    setBaixandoMensagens(true);
+    window.location.assign("/api/relatorios/mensagens-enviadas/excel");
+    window.setTimeout(() => setBaixandoMensagens(false), 1200);
+  }
+
   return (
     <>
       <PageHeader
@@ -105,14 +112,24 @@ export function ListarRelatoriosPage() {
         title="Relatórios"
         description="Frequência por turma e alunos que precisam de atenção."
         actions={
-          <Button
-            variant="secondary"
-            iconLeft={<Icon name="download" />}
-            loading={baixando}
-            onClick={baixarPdf}
-          >
-            Baixar PDF do mês
-          </Button>
+          <>
+            <Button
+              variant="secondary"
+              iconLeft={<Icon name="download" />}
+              loading={baixandoMensagens}
+              onClick={baixarMensagensEnviadas}
+            >
+              Relatório de mensagens enviadas
+            </Button>
+            <Button
+              variant="secondary"
+              iconLeft={<Icon name="download" />}
+              loading={baixando}
+              onClick={baixarPdf}
+            >
+              Baixar PDF do mês
+            </Button>
+          </>
         }
       />
 
