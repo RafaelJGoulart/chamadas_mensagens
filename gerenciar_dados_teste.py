@@ -14,7 +14,7 @@ import sys
 import os
 import random
 from pathlib import Path
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from typing import Optional, List, Dict, Any
 
 # Adiciona o diretório raiz ao path para importar app
@@ -141,7 +141,7 @@ class GerenciadorDadosTeste:
                 "Chamadas": Chamada.query.count(),
                 "Presenças": Presenca.query.count(),
                 "Contatos": Contato.query.count(),
-                "Mensagens": MensagemEnviada.query.count(),
+                "Mensagens enviadas": MensagemEnviada.query.count(),
             }
 
             for entidade, count in contagens.items():
@@ -204,7 +204,6 @@ class GerenciadorDadosTeste:
             "Chamadas": 0,
             "Presenças": 0,
             "Contatos": 0,
-            "Mensagens enviadas": 0,
         }
 
         # 1. Cursos
@@ -238,9 +237,9 @@ class GerenciadorDadosTeste:
         # 8. Cenários garantidos de faltas consecutivas no mês atual
         self._garantir_cenarios_consecutivos()
 
-        # 9. Histórico de mensagens enviadas
-        mensagens = self._criar_mensagens_enviadas(alunos)
-        contadores["Mensagens enviadas"] = len(mensagens)
+        # O histórico de mensagens enviadas não é populado com dados de
+        # teste: o relatório só deve conter envios feitos pelos botões do
+        # modal de contato.
 
         db.session.commit()
         return contadores
@@ -616,83 +615,6 @@ class GerenciadorDadosTeste:
                     if estado != REPOSICAO:
                         presenca.observacao = None
         db.session.flush()
-
-    def _criar_mensagens_enviadas(self, alunos: List[Aluno]) -> List[MensagemEnviada]:
-        """Cria histórico de mensagens enviadas para testar o relatório Excel."""
-        from services.estatisticas import (
-            MESES,
-            SITUACAO_DUAS_FALTAS,
-            SITUACAO_FALTAS_FREQUENTES,
-            SITUACAO_UMA_FALTA,
-            mensagem_whatsapp,
-        )
-
-        agora = datetime.now()
-        mes_nome = MESES[agora.month - 1]
-        situacoes = (
-            (SITUACAO_UMA_FALTA, 1, 75.0, "uma falta seguida"),
-            (SITUACAO_DUAS_FALTAS, 2, 50.0, "duas faltas seguidas"),
-            (SITUACAO_FALTAS_FREQUENTES, 3, 25.0, "três faltas seguidas"),
-        )
-        criadas = []
-        # (índice do aluno, dias atrás, situação, telefone, rótulo, extra)
-        modelos = (
-            (0, 5, 0, "celular", "Responsável · Celular", None),
-            (0, 2, 0, "telefone", "Responsável · Telefone", " Aviso: reposição agendada para quinta-feira."),
-            (1, 4, 1, "celular", "Responsável · Celular", None),
-            (3, 6, 1, "celular", "Responsável · Celular", None),
-            (4, 3, 2, "celular", "Responsável · Celular", None),
-            (5, 1, 2, "telefone", "Responsável · Telefone", " Por favor, confirmar a reposição."),
-            (8, 7, 0, "celular", "Aluno · Celular", None),
-        )
-
-        for indice, (aluno_idx, dias, sit_idx, campo, rotulo, extra) in enumerate(modelos, start=1):
-            if aluno_idx >= len(alunos):
-                continue
-            aluno = alunos[aluno_idx]
-            telefone = getattr(aluno, campo) or aluno.celular or aluno.telefone
-            if not telefone:
-                continue
-            chave = f"teste-msg-{indice}"
-            if MensagemEnviada.query.filter_by(chave_evento=chave).first():
-                continue
-            situacao, consecutivas, percentual, _ = situacoes[sit_idx]
-            mensagem = mensagem_whatsapp(
-                aluno.nome,
-                percentual,
-                4,
-                3,
-                mes_nome,
-                agora.year,
-                responsavel=aluno.responsavel,
-                situacao=situacao,
-                faltas_consecutivas=consecutivas,
-            )
-            if extra:
-                mensagem += extra
-            turmas = sorted(
-                {
-                    m.turma.nome
-                    for m in aluno.matriculas.filter_by(ativa=True)
-                    if m.turma is not None
-                }
-            )
-            registro = MensagemEnviada(
-                aluno_id=aluno.id,
-                aluno_nome=aluno.nome,
-                turma=", ".join(turmas),
-                telefone=telefone,
-                rotulo_contato=rotulo,
-                situacao=situacao,
-                mensagem=mensagem,
-                chave_evento=chave,
-                data_envio=agora - timedelta(days=dias, hours=indice),
-            )
-            db.session.add(registro)
-            criadas.append(registro)
-
-        db.session.flush()
-        return criadas
 
     # ==================== RESET ====================
 
