@@ -207,7 +207,10 @@ frequência = (frequente + reposicao) / total   ·   >= 50% = frequente
 
 - **Matriz** (`/chamadas/turma/<id>?materia=`): linhas = alunos ativos
   matriculados; colunas = chamadas da matéria em ordem cronológica; cada célula
-  é um seletor nativo com três estados (frequente, ausente, reposição).
+  é um checkbox com três estados (frequente, ausente, reposição). Em chamadas
+  já lançadas, o clique esquerdo não altera nada: o estado é alterado apenas
+  pelo menu do botão direito (ou Shift+Enter/tecla Menu); no fluxo de
+  lançamento, o clique alterna presente/ausente.
 - **Últimas colunas:** sinalização de coordenação e frequência total do aluno.
 - **Mover chamada:** select no topo de cada coluna envia
   `PATCH /api/chamadas/<id>/materia/<mid>` (mesmo curso; bloqueia duplicata

@@ -378,7 +378,7 @@ export function MatrizChamadaPage() {
               Ausente
             </span>
             <span className={styles.dica}>
-              Clique para alternar · botão direito para escolher
+              Botão direito para alterar o estado
             </span>
           </p>
 
@@ -386,6 +386,7 @@ export function MatrizChamadaPage() {
             chamadas={chamadas}
             linhas={linhas}
             carregando={salvarPresenca.isPending}
+            permitirCliqueNasCelulas={false}
             onMudarEstado={(alunoId, chamadaId, estado) =>
               salvarPresenca.mutate({ alunoId, chamadaId, estado })
             }

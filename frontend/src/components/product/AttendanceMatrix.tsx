@@ -20,6 +20,11 @@ export interface AttendanceMatrixProps {
     estado: EstadoPresenca,
   ) => void;
   carregando?: boolean;
+  /**
+   * Permite marcar/desmarcar com clique esquerdo nas células.
+   * `false` (chamadas já lançadas) restringe a alteração ao botão direito.
+   */
+  permitirCliqueNasCelulas?: boolean;
 }
 
 function formatarData(iso: string): string {
@@ -43,6 +48,7 @@ export function AttendanceMatrix({
   acoesColuna,
   onMudarEstado,
   carregando = false,
+  permitirCliqueNasCelulas = true,
 }: AttendanceMatrixProps) {
   if (!carregando && (chamadas.length === 0 || linhas.length === 0)) {
     return null;
@@ -106,6 +112,7 @@ export function AttendanceMatrix({
                       alunoNome={linha.aluno.nome}
                       data={formatarDataCompleta(chamada.data)}
                       disabled={!onMudarEstado}
+                      permitirClique={permitirCliqueNasCelulas}
                       onChange={(novo) =>
                         onMudarEstado?.(linha.aluno.id, chamada.id, novo)
                       }

@@ -24,14 +24,22 @@ export interface AttendanceCheckboxProps {
   /** Data já formatada, usada no rótulo acessível. */
   data: string;
   disabled?: boolean;
+  /**
+   * Permite alternar presente/ausente com o clique esquerdo.
+   * Use `false` em chamadas já lançadas: nesse caso a alteração acontece
+   * somente pelo menu do botão direito (ou Shift+Enter/tecla Menu).
+   */
+  permitirClique?: boolean;
 }
 
 /**
  * Checkbox de presença com três cores: vazio/vermelho = ausente,
  * verde = presente e amarelo = reposição.
  *
- * Clique alterna entre presente e ausente. O menu de estados (para marcar
- * reposição) abre com o botão direito ou Shift+Enter, como na interface antiga.
+ * Quando `permitirClique` está ativo (padrão, chamadas em lançamento), o
+ * clique alterna entre presente e ausente. O menu de estados abre sempre com
+ * o botão direito ou Shift+Enter; em chamadas já lançadas é a única forma de
+ * alterar o estado.
  */
 export function AttendanceCheckbox({
   estado,
@@ -39,6 +47,7 @@ export function AttendanceCheckbox({
   alunoNome,
   data,
   disabled = false,
+  permitirClique = true,
 }: AttendanceCheckboxProps) {
   const botao = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -46,7 +55,7 @@ export function AttendanceCheckbox({
   const aberto = posicao !== null;
 
   function alternar() {
-    if (disabled) return;
+    if (disabled || !permitirClique) return;
     onChange(estado === "ausente" ? "frequente" : "ausente");
   }
 
@@ -109,6 +118,9 @@ export function AttendanceCheckbox({
 
   const marcado = estado !== "ausente";
   const rotulo = `Presença de ${alunoNome} em ${data}: ${ROTULOS[estado]}`;
+  const instrucao = permitirClique
+    ? "clique para alternar, botão direito para escolher"
+    : "botão direito para alterar o estado";
 
   return (
     <>
@@ -118,7 +130,7 @@ export function AttendanceCheckbox({
         role="checkbox"
         aria-checked={estado === "reposicao" ? "mixed" : marcado}
         aria-label={rotulo}
-        title={`${ROTULOS[estado]} · clique para alternar, botão direito para escolher`}
+        title={`${ROTULOS[estado]} · ${instrucao}`}
         className={`${styles.caixa} ${styles[estado]}`}
         disabled={disabled}
         onClick={alternar}

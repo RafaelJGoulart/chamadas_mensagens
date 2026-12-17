@@ -516,7 +516,8 @@ export function DesignSystemPage() {
           <div className={styles.avisoMatriz}>
             <Alert variant="info">
               Cada célula é um checkbox colorido. Clique alterna presente e
-              ausente; botão direito (ou Shift+Enter) escolhe reposição.
+              ausente em chamadas em lançamento; em chamadas já lançadas,
+              botão direito (ou Shift+Enter) escolhe o estado.
             </Alert>
           </div>
           <AttendanceMatrix

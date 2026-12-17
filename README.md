@@ -39,7 +39,7 @@ http://127.0.0.1:5000
 
 | 🗓️ **Chamada em três estados** | 📊 **Frequência sem conta de cabeça** | 💬 **Contato com texto pronto** |
 |:--|:--|:--|
-| Frequente, ausente e reposição. Um clique alterna; o botão direito escolhe direto o estado. | Painel, relatórios e totais por aluno recalculados na hora, sempre com uma casa decimal. | A lista de contatos separa uma, duas e três ou mais faltas consecutivas e abre o WhatsApp com a mensagem da situação. |
+| Frequente, ausente e reposição. Em chamadas já lançadas, o botão direito altera o estado; no lançamento, o clique marca e desmarca. | Painel, relatórios e totais por aluno recalculados na hora, sempre com uma casa decimal. | A lista de contatos separa uma, duas e três ou mais faltas consecutivas e abre o WhatsApp com a mensagem da situação. |
 | 🧩 **Matriz por matéria** | 📄 **PDF do mês** | 🔌 **100% offline** |
 | Nomes fixos à esquerda, datas no topo, aula transferível entre matérias. | Resumo geral, meta de presença, coordenação e detalhamento por turma. | Sem CDN, sem fonte externa e sem API de terceiros. Roda de um pendrive. |
 
