@@ -1,4 +1,13 @@
-from models import AUSENTE, FREQUENTE, REPOSICAO
+from models import AUSENTE, FREQUENTE, REPOSICAO, TRANSFERENCIA
+
+
+def presencas_contabilizaveis(presencas):
+    """Presenças que entram no total de frequência.
+
+    Transferência não conta como presença real nem como falta comum, então
+    fica de fora do denominador.
+    """
+    return [p for p in presencas if p.estado != TRANSFERENCIA]
 
 
 def presencas_validas(presencas):
@@ -11,7 +20,7 @@ def presencas_validas(presencas):
 
 def percentual_frequencia(presencas):
     """Percentual de frequência (0 a 100.0) ou None sem chamadas."""
-    total = len(presencas)
+    total = len(presencas_contabilizaveis(presencas))
     if total == 0:
         return None
     validas = len(presencas_validas(presencas))
@@ -36,4 +45,7 @@ def contar_estados(presencas):
         AUSENTE: sum(1 for p in presencas if p.estado == AUSENTE),
         FREQUENTE: sum(1 for p in presencas if p.estado == FREQUENTE),
         REPOSICAO: sum(1 for p in presencas if p.estado == REPOSICAO),
+        TRANSFERENCIA: sum(
+            1 for p in presencas if p.estado == TRANSFERENCIA
+        ),
     }

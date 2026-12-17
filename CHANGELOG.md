@@ -3,6 +3,30 @@
 Todas as mudanças relevantes do Sistema de Chamadas.
 O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [Não lançado]
+
+### Adicionado
+
+- Novo estado de presença **Transferência** (azul `#0D6EFD`, símbolo `⇄`) na
+  matriz, no menu de estados e no design system, com situação de reposição
+  própria (**dispensada** ou **pendente**) separada do estado de frequência.
+- Indicadores de transferências e de reposições pendentes no painel, nos
+  relatórios, no PDF mensal e na API.
+- Coluna `presencas.reposicao_pendente` com check constraints e migração
+  idempotente que reconstrói `presencas` em bancos SQLite antigos preservando
+  todos os registros, ids e observações.
+
+### Alterado
+
+- Transferência não conta como presença real nem como falta: fica fora do
+  denominador da frequência e das contagens de faltas, não gera mensagem
+  automática de ausência e quebra a sequência de faltas consecutivas.
+- Ao sair de transferência, a origem é preservada em `presencas.observacao`
+  (incluindo `Reposição de conteúdo transferido.` quando o novo estado é
+  reposição), sem alterar registros de outras chamadas.
+- PATCH de presença aceita `reposicao_pendente` e recusa combinações
+  inconsistentes com HTTP 400.
+
 ## [2.0.0] — 2026-12-05
 
 ### Adicionado

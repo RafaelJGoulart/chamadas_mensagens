@@ -18,6 +18,7 @@ export interface AttendanceMatrixProps {
     alunoId: number,
     chamadaId: number,
     estado: EstadoPresenca,
+    reposicaoPendente?: boolean,
   ) => void;
   carregando?: boolean;
   /**
@@ -39,8 +40,9 @@ function formatarDataCompleta(iso: string): string {
 
 /**
  * Matriz de presenças: alunos nas linhas, chamadas nas colunas.
- * Cada célula é um checkbox colorido: vazio = ausente, verde = presente e
- * amarelo = reposição. O menu de estados abre com o botão direito.
+ * Cada célula é um checkbox colorido: vazio = ausente, verde = presente,
+ * amarelo = reposição e azul = transferência. O menu de estados abre com o
+ * botão direito. Transferência não conta como presença nem como falta.
  */
 export function AttendanceMatrix({
   chamadas,
@@ -111,10 +113,18 @@ export function AttendanceMatrix({
                       estado={estado}
                       alunoNome={linha.aluno.nome}
                       data={formatarDataCompleta(chamada.data)}
+                      reposicaoPendente={
+                        linha.reposicoes_pendentes?.[indice] ?? false
+                      }
                       disabled={!onMudarEstado}
                       permitirClique={permitirCliqueNasCelulas}
-                      onChange={(novo) =>
-                        onMudarEstado?.(linha.aluno.id, chamada.id, novo)
+                      onChange={(novo, pendente) =>
+                        onMudarEstado?.(
+                          linha.aluno.id,
+                          chamada.id,
+                          novo,
+                          pendente,
+                        )
                       }
                     />
                   </td>
@@ -145,8 +155,11 @@ export function AttendanceMatrix({
                       %
                     </Badge>
                     <span className={styles.contagem}>
-                      {linha.estados.filter((item) => item !== "ausente").length}/
-                      {linha.total}
+                      {linha.estados.filter(
+                        (item) =>
+                          item === "frequente" || item === "reposicao",
+                      ).length}
+                      /{linha.total}
                     </span>
                   </span>
                 )}

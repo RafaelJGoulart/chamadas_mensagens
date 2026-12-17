@@ -10,6 +10,7 @@ from models import (
     Matricula,
     Presenca,
     REPOSICAO,
+    TRANSFERENCIA,
     Turma,
 )
 from services.frequencia import percentual_frequencia_totais
@@ -64,7 +65,8 @@ def matriz_da_turma(turma, materia_id=None):
     """Monta a matriz de presenças de uma turma (alunos × chamadas).
 
     Devolve ``(materia_atual, chamadas, linhas)``. A frequência usa a mesma
-    regra do restante do sistema: ``(frequente + reposição) / total``.
+    regra do restante do sistema: ``(frequente + reposição) / total``,
+    ignorando as transferências (que não são presença nem falta).
     """
     materias = ordenar_materias(
         Materia.query.filter_by(curso_id=turma.curso_id).all()
@@ -99,13 +101,21 @@ def matriz_da_turma(turma, materia_id=None):
     linhas = []
     for aluno in alunos:
         estados = []
+        reposicoes_pendentes = []
         presentes = 0
         total = 0
         for chamada in chamadas:
             presenca = presencas_por_chamada[chamada.id].get(aluno.id)
             estado = presenca.estado if presenca is not None else AUSENTE
             estados.append(estado)
-            if presenca is not None:
+            reposicoes_pendentes.append(
+                bool(
+                    presenca is not None
+                    and estado == TRANSFERENCIA
+                    and presenca.reposicao_pendente
+                )
+            )
+            if presenca is not None and estado != TRANSFERENCIA:
                 total += 1
                 if estado in (FREQUENTE, REPOSICAO):
                     presentes += 1
@@ -117,6 +127,7 @@ def matriz_da_turma(turma, materia_id=None):
                     "flag_coordenacao": bool(aluno.flag_coordenacao),
                 },
                 "estados": estados,
+                "reposicoes_pendentes": reposicoes_pendentes,
                 "total": total,
                 "percentual": percentual_frequencia_totais(total, presentes),
             }
@@ -125,12 +136,46 @@ def matriz_da_turma(turma, materia_id=None):
     return materia_atual, chamadas, linhas
 
 
-def registrar_presenca(chamada_id, aluno_id, estado):
+NOTA_ORIGEM_TRANSFERENCIA = "Origem: transferência."
+NOTA_REPOSICAO_TRANSFERIDA = "Reposição de conteúdo transferido."
+
+
+def _preservar_origem_transferencia(presenca, novo_estado):
+    """Anota no histórico da presença que ela veio de uma transferência.
+
+    Usa a coluna ``observacao`` já existente, sem sobrescrever anotações
+    anteriores nem duplicar as mesmas notas. A alteração afeta somente esta
+    presença (não toca registros de outras chamadas).
+    """
+    notas = [NOTA_ORIGEM_TRANSFERENCIA]
+    if novo_estado == REPOSICAO:
+        notas.append(NOTA_REPOSICAO_TRANSFERIDA)
+    atual = (presenca.observacao or "").strip()
+    for nota in notas:
+        if nota not in atual:
+            atual = f"{atual} {nota}".strip() if atual else nota
+    presenca.observacao = atual
+
+
+def registrar_presenca(
+    chamada_id, aluno_id, estado, reposicao_pendente=False
+):
     """Atualiza (ou cria) a presença de um aluno em uma chamada.
 
     Devolve a presença ou ``None`` se a chamada/aluno não existirem.
+    ``reposicao_pendente`` só é aceito no estado ``transferencia``; nos
+    demais estados a situação da reposição é sempre dispensada/inexistente.
+    Ao sair de ``transferencia``, a origem é preservada em ``observacao``.
     """
-    from models import Aluno
+    from models import Aluno, ESTADOS_PRESENCA
+
+    if estado not in ESTADOS_PRESENCA:
+        raise ValueError("Estado de presença inválido.")
+    if estado != TRANSFERENCIA and reposicao_pendente:
+        raise ValueError(
+            "A situação da reposição só se aplica à transferência."
+        )
+    pendente = bool(reposicao_pendente) if estado == TRANSFERENCIA else False
 
     chamada = db.session.get(Chamada, chamada_id)
     aluno = db.session.get(Aluno, aluno_id)
@@ -142,11 +187,17 @@ def registrar_presenca(chamada_id, aluno_id, estado):
     ).first()
     if presenca is None:
         presenca = Presenca(
-            chamada_id=chamada.id, aluno_id=aluno.id, estado=estado
+            chamada_id=chamada.id,
+            aluno_id=aluno.id,
+            estado=estado,
+            reposicao_pendente=pendente,
         )
         db.session.add(presenca)
     else:
+        if presenca.estado == TRANSFERENCIA and estado != TRANSFERENCIA:
+            _preservar_origem_transferencia(presenca, estado)
         presenca.estado = estado
+        presenca.reposicao_pendente = pendente
     db.session.commit()
     return presenca
 

@@ -380,11 +380,19 @@ def gerar_pdf(dados):
     historia.append(Paragraph("Detalhamento por turma", estilos["h2"]))
     historia.append(_tabela_turmas(estilos, dados))
     historia.append(Spacer(1, 3 * mm))
+    nota_transferencias = ""
+    if dados.get("total_transferencias"):
+        nota_transferencias = (
+            f" Transferências no mês: {dados['total_transferencias']} "
+            f"({dados.get('transferencias_pendentes', 0)} com reposição "
+            "pendente), não contabilizadas como presença nem como falta."
+        )
     historia.append(
         Paragraph(
             "Frequentes: frequência igual ou acima de 50% no mês · "
             "Ausentes: abaixo de 50% · Sem dados: alunos sem chamada "
-            "lançada no mês.",
+            "lançada no mês. Transferências não contam como presença nem "
+            "como falta." + nota_transferencias,
             estilos["nota"],
         )
     )

@@ -12,6 +12,7 @@ from models import (
     FREQUENTE,
     Presenca,
     REPOSICAO,
+    TRANSFERENCIA,
     Turma,
 )
 from services.frequencia import aluno_frequente, percentual_frequencia_totais
@@ -87,6 +88,7 @@ def resumo_mensal_por_turma_aluno(ano, mes):
 
     Uma única consulta com GROUP BY; nada é carregado linha a linha.
     O resultado serve para dashboard, contato e relatório (sem duplicação).
+    Transferências são ignoradas: não são presença real nem falta comum.
     """
     inicio, fim = _intervalo_mes(ano, mes)
     linhas = (
@@ -102,7 +104,11 @@ def resumo_mensal_por_turma_aluno(ano, mes):
             ).label("presentes"),
         )
         .join(Chamada, Chamada.id == Presenca.chamada_id)
-        .filter(Chamada.data >= inicio, Chamada.data < fim)
+        .filter(
+            Chamada.data >= inicio,
+            Chamada.data < fim,
+            Presenca.estado != TRANSFERENCIA,
+        )
         .group_by(Chamada.turma_id, Presenca.aluno_id)
         .all()
     )
@@ -113,6 +119,33 @@ def resumo_mensal_por_turma_aluno(ano, mes):
             "presentes": presentes or 0,
         }
     return saida
+
+
+def transferencias_do_mes(ano, mes):
+    """Conta transferências do mês e quantas têm reposição pendente."""
+    inicio, fim = _intervalo_mes(ano, mes)
+    total, pendentes = (
+        db.session.query(
+            func.count(Presenca.id),
+            func.coalesce(
+                func.sum(
+                    case(
+                        (Presenca.reposicao_pendente.is_(True), 1),
+                        else_=0,
+                    )
+                ),
+                0,
+            ),
+        )
+        .join(Chamada, Chamada.id == Presenca.chamada_id)
+        .filter(
+            Chamada.data >= inicio,
+            Chamada.data < fim,
+            Presenca.estado == TRANSFERENCIA,
+        )
+        .one()
+    )
+    return {"total": total or 0, "pendentes": pendentes or 0}
 
 
 def _alunos_ativos_por_id():
@@ -207,12 +240,15 @@ def estatisticas_mensais(ano, mes):
         )
 
     por_turma.sort(key=lambda item: item["turma"].nome)
+    transferencias = transferencias_do_mes(ano, mes)
 
     return {
         "total_alunos_com_dados": total_com_dados,
         "alunos_frequentes": alunos_frequentes,
         "alunos_abaixo": alunos_abaixo,
         "percentual_frequentes": percentual_frequentes,
+        "total_transferencias": transferencias["total"],
+        "transferencias_pendentes": transferencias["pendentes"],
         "por_turma": por_turma,
     }
 
@@ -623,6 +659,8 @@ def alunos_contato_por_situacao(ano, mes):
     estados_por_aluno = defaultdict(list)
     for aluno_id, estado in linhas:
         estados_por_aluno[aluno_id].append(estado)
+    # Transferência não é ausência: quebra a sequência e nunca gera
+    # mensagem automática de falta.
 
     turmas_por_aluno = _turmas_por_aluno(por_turma_aluno)
     mes_nome = MESES[mes - 1] if 1 <= mes <= 12 else str(mes)

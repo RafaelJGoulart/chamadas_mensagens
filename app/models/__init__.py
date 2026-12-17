@@ -10,6 +10,7 @@ from models.presenca import (
     AUSENTE,
     FREQUENTE,
     REPOSICAO,
+    TRANSFERENCIA,
 )
 from models.contato import Contato
 from models.mensagem_enviada import MensagemEnviada
@@ -28,6 +29,7 @@ __all__ = [
     "AUSENTE",
     "FREQUENTE",
     "REPOSICAO",
+    "TRANSFERENCIA",
     "Contato",
     "MensagemEnviada",
 ]

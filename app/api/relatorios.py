@@ -49,6 +49,10 @@ def _lista_frequencia():
                 "total_chamadas": dados["total_chamadas"],
                 "total_alunos": dados["total_alunos"],
                 "total_presencas": dados["total_presencas"],
+                "total_transferencias": dados.get("total_transferencias", 0),
+                "transferencias_pendentes": dados.get(
+                    "transferencias_pendentes", 0
+                ),
             }
         )
     return resultado
@@ -121,6 +125,10 @@ def mensal():
             "alunos_frequentes": dados["alunos_frequentes"],
             "alunos_abaixo": dados["alunos_abaixo"],
             "percentual_frequentes": dados["percentual_frequentes"],
+            "total_transferencias": dados.get("total_transferencias", 0),
+            "transferencias_pendentes": dados.get(
+                "transferencias_pendentes", 0
+            ),
             "por_turma": por_turma,
         }
     )

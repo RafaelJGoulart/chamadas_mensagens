@@ -5,7 +5,11 @@ Usa a mesma agregação em SQL do serviço de estatísticas (sem duplicação).
 from collections import defaultdict
 
 from models import Aluno, Turma
-from services.estatisticas import MESES, resumo_mensal_por_turma_aluno
+from services.estatisticas import (
+    MESES,
+    resumo_mensal_por_turma_aluno,
+    transferencias_do_mes,
+)
 from services.frequencia import aluno_frequente, percentual_frequencia_totais
 
 
@@ -20,6 +24,7 @@ def dados_relatorio(ano, mes):
     mes_nome = MESES[mes - 1] if 1 <= mes <= 12 else str(mes)
 
     resumo = resumo_mensal_por_turma_aluno(ano, mes)
+    transferencias = transferencias_do_mes(ano, mes)
 
     alunos_ativos = (
         Aluno.query.filter_by(status="ativo").order_by(Aluno.nome).all()
@@ -131,5 +136,7 @@ def dados_relatorio(ano, mes):
         "real_alunos": alunos_frequentes,
         "real_percentual": real_percentual,
         "faltam_meta": faltam_meta,
+        "total_transferencias": transferencias["total"],
+        "transferencias_pendentes": transferencias["pendentes"],
         "por_turma": por_turma,
     }

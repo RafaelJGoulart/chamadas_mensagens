@@ -33,6 +33,7 @@ interface Paleta {
   verde: string;
   amarelo: string;
   vermelho: string;
+  azul: string;
   neutro: string;
   texto: string;
   textoForte: string;
@@ -47,6 +48,7 @@ const PALETAS: Record<"claro" | "escuro", Paleta> = {
     verde: "#16a34a",
     amarelo: "#b7791f",
     vermelho: "#d1362f",
+    azul: "#0d6efd",
     neutro: "#94a3b8",
     texto: "#4b5a6e",
     textoForte: "#131c2b",
@@ -59,6 +61,7 @@ const PALETAS: Record<"claro" | "escuro", Paleta> = {
     verde: "#34d070",
     amarelo: "#e2b04a",
     vermelho: "#f26d65",
+    azul: "#0d6efd",
     neutro: "#6e7f94",
     texto: "#a2b1c3",
     textoForte: "#e7eef8",

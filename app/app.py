@@ -64,6 +64,7 @@ def create_app():
             logging.exception("Falha ao inicializar o banco de dados")
         _garantir_colunas_telefone()
         _migrar_materias()
+        _migrar_presencas_transferencia()
         _garantir_backfill_presencas()
 
     return app
@@ -190,6 +191,81 @@ def _migrar_materias():
     except Exception:
         db.session.rollback()
         logging.exception("Falha ao popular as matérias")
+
+
+def _migrar_presencas_transferencia():
+    """Migração idempotente: estado transferencia + reposicao_pendente.
+
+    O SQLite não permite alterar um CHECK existente, então a tabela
+    ``presencas`` é reconstruída com a mesma estrutura, copiando todos os
+    registros (inclusive ids e observações) e mantendo os estados antigos.
+    Bancos novos já nascem com o schema atual e não passam pela cópia.
+    """
+    try:
+        with db.engine.begin() as conn:
+            colunas = {
+                linha[1]
+                for linha in conn.exec_driver_sql("PRAGMA table_info(presencas)")
+            }
+            if not colunas:
+                return
+            sql_atual = (
+                conn.exec_driver_sql(
+                    "SELECT sql FROM sqlite_master "
+                    "WHERE type = 'table' AND name = 'presencas'"
+                ).scalar()
+                or ""
+            )
+            if (
+                "reposicao_pendente" in colunas
+                and "transferencia" in sql_atual
+                and "ck_presenca_reposicao_pendente" in sql_atual
+            ):
+                return
+
+            conn.exec_driver_sql("DROP TABLE IF EXISTS presencas_nova")
+            conn.exec_driver_sql(
+                """
+                CREATE TABLE presencas_nova (
+                    id INTEGER NOT NULL,
+                    chamada_id INTEGER NOT NULL,
+                    aluno_id INTEGER NOT NULL,
+                    estado VARCHAR(15) NOT NULL,
+                    reposicao_pendente BOOLEAN NOT NULL DEFAULT 0,
+                    observacao TEXT,
+                    PRIMARY KEY (id),
+                    CONSTRAINT uq_presenca_chamada_aluno
+                        UNIQUE (chamada_id, aluno_id),
+                    CONSTRAINT ck_presenca_estado CHECK (
+                        estado IN (
+                            'ausente', 'frequente',
+                            'reposicao', 'transferencia'
+                        )
+                    ),
+                    CONSTRAINT ck_presenca_reposicao_pendente CHECK (
+                        reposicao_pendente IN (0, 1) AND (
+                            estado = 'transferencia'
+                            OR reposicao_pendente = 0
+                        )
+                    ),
+                    FOREIGN KEY(chamada_id) REFERENCES chamadas (id),
+                    FOREIGN KEY(aluno_id) REFERENCES alunos (id)
+                )
+                """
+            )
+            conn.exec_driver_sql(
+                "INSERT INTO presencas_nova "
+                "(id, chamada_id, aluno_id, estado, "
+                "reposicao_pendente, observacao) "
+                "SELECT id, chamada_id, aluno_id, estado, 0, observacao "
+                "FROM presencas"
+            )
+            conn.exec_driver_sql("DROP TABLE presencas")
+            conn.exec_driver_sql(
+                "ALTER TABLE presencas_nova RENAME TO presencas"
+            )
+    except Exception:
+        logging.exception("Falha na migração de transferência de presenças")
 
 
 def _garantir_backfill_presencas():

@@ -1,6 +1,10 @@
 /** Tipos compartilhados do domínio (espelham o banco e a API). */
 
-export type EstadoPresenca = "ausente" | "frequente" | "reposicao";
+export type EstadoPresenca =
+  | "ausente"
+  | "frequente"
+  | "reposicao"
+  | "transferencia";
 
 export interface AlunoResumo {
   id: number;
@@ -57,6 +61,8 @@ export interface CelulaPresenca {
 export interface LinhaMatriz {
   aluno: AlunoResumo;
   estados: EstadoPresenca[];
+  /** Situação da reposição por célula (só se aplica a transferência). */
+  reposicoes_pendentes?: boolean[];
   percentual: number | null;
   total: number;
 }

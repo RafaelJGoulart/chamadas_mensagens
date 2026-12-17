@@ -37,9 +37,9 @@ copiar e fazer backup. O sistema pode rodar direto de um pendrive.
 http://127.0.0.1:5000
 ```
 
-| 🗓️ **Chamada em três estados** | 📊 **Frequência sem conta de cabeça** | 💬 **Contato com texto pronto** |
+| 🗓️ **Chamada em quatro estados** | 📊 **Frequência sem conta de cabeça** | 💬 **Contato com texto pronto** |
 |:--|:--|:--|
-| Frequente, ausente e reposição. Em chamadas já lançadas, o botão direito altera o estado; no lançamento, o clique marca e desmarca. | Painel, relatórios e totais por aluno recalculados na hora, sempre com uma casa decimal. | A lista de contatos separa uma, duas e três ou mais faltas consecutivas e abre o WhatsApp com a mensagem da situação. |
+| Frequente, ausente, reposição e transferência. Em chamadas já lançadas, o botão direito altera o estado e a situação da reposição; no lançamento, o clique marca e desmarca. | Painel, relatórios e totais por aluno recalculados na hora, sempre com uma casa decimal. Transferência não conta como presença nem como falta. | A lista de contatos separa uma, duas e três ou mais faltas consecutivas e abre o WhatsApp com a mensagem da situação. |
 | 🧩 **Matriz por matéria** | 📄 **PDF do mês** | 🔌 **100% offline** |
 | Nomes fixos à esquerda, datas no topo, aula transferível entre matérias. | Resumo geral, meta de presença, coordenação e detalhamento por turma. | Sem CDN, sem fonte externa e sem API de terceiros. Roda de um pendrive. |
 
@@ -192,6 +192,7 @@ de cada aluno em cada chamada.
 
 ```text
 frequência = (frequente + reposição) / total de presenças
+total de presenças = registros exceto transferência
 ```
 
 | Estado | Cor | Conta como presença? | Quando usar |
@@ -199,11 +200,19 @@ frequência = (frequente + reposição) / total de presenças
 | `frequente` | 🟢 verde | **sim** | presença na aula |
 | `reposicao` | 🟡 amarelo | **sim** | falta reposta depois da chamada |
 | `ausente` | 🔴 vermelho | **não** | falta |
+| `transferencia` | 🔵 azul `⇄` | **neutro** | conteúdo transferido para outra aula/turma |
 
 - Um aluno é **frequente no mês** com **50% ou mais** (50% exato conta como
   frequente);
+- **Transferência** não entra no denominador nem nas contagens de faltas e não
+  gera mensagem automática de ausência. Ela tem uma **situação da reposição**
+  separada do estado de frequência: **dispensada** ou **pendente** (indicada
+  por um ponto no canto da célula). Ao registrar a reposição do conteúdo
+  transferido, o estado passa a `reposicao` e a origem fica preservada em
+  `presencas.observacao`, sem alterar outras chamadas;
 - Na tela de contato, as faltas consecutivas são a sequência de `ausente` no
-  fim do histórico cronológico do aluno até o mês selecionado;
+  fim do histórico cronológico do aluno até o mês selecionado (uma
+  transferência quebra a sequência);
 - Reposição só existe **depois** da chamada lançada — no lançamento, todas as
   presenças nascem ausentes;
 - Percentuais sempre com no máximo **1 casa decimal**;

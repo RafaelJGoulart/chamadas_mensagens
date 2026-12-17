@@ -20,6 +20,8 @@ interface TurmaFrequencia {
   total_chamadas: number;
   total_alunos: number;
   total_presencas: number;
+  total_transferencias?: number;
+  transferencias_pendentes?: number;
 }
 
 interface AlunoFalta {
@@ -281,6 +283,7 @@ export function ListarRelatoriosPage() {
                   <th>Turma</th>
                   <th>Curso</th>
                   <th className={styles.direita}>Chamadas</th>
+                  <th className={styles.direita}>Transferências</th>
                   <th className={styles.direita}>Frequência</th>
                   <th className={styles.direita}>Situação</th>
                 </tr>
@@ -293,6 +296,12 @@ export function ListarRelatoriosPage() {
                     </td>
                     <td>{turma.curso}</td>
                     <td className={styles.direita}>{turma.total_chamadas}</td>
+                    <td className={styles.direita}>
+                      {turma.total_transferencias ?? 0}
+                      {(turma.transferencias_pendentes ?? 0) > 0
+                        ? ` (${turma.transferencias_pendentes} pend.)`
+                        : ""}
+                    </td>
                     <td className={styles.direita}>
                       {formatarPercentual(turma.frequencia)}
                     </td>

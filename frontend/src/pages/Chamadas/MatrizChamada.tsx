@@ -69,10 +69,21 @@ export function MatrizChamadaPage() {
       alunoId: number;
       chamadaId: number;
       estado: EstadoPresenca;
+      reposicaoPendente?: boolean;
     }) =>
-      api<{ estado: EstadoPresenca }>(
+      api<{
+        estado: EstadoPresenca;
+        reposicao_pendente: boolean;
+        observacao: string;
+      }>(
         `/api/chamadas/${variavel.chamadaId}/presenca/${variavel.alunoId}`,
-        { method: "PATCH", body: { estado: variavel.estado } },
+        {
+          method: "PATCH",
+          body: {
+            estado: variavel.estado,
+            reposicao_pendente: Boolean(variavel.reposicaoPendente),
+          },
+        },
       ),
     onMutate: async (variavel) => {
       await cliente.cancelQueries({ queryKey: chave });
@@ -89,15 +100,41 @@ export function MatrizChamadaPage() {
                 return linha;
               }
               const estados = [...linha.estados];
+              const estadoAnterior = estados[indice] ?? "ausente";
               estados[indice] = variavel.estado;
+              const pendentes = [
+                ...(linha.reposicoes_pendentes ?? []),
+              ];
+              while (pendentes.length < estados.length) {
+                pendentes.push(false);
+              }
+              pendentes[indice] =
+                variavel.estado === "transferencia"
+                  ? Boolean(variavel.reposicaoPendente)
+                  : false;
+              let total = linha.total;
+              if (
+                estadoAnterior === "transferencia" &&
+                variavel.estado !== "transferencia"
+              ) {
+                total += 1;
+              } else if (
+                estadoAnterior !== "transferencia" &&
+                variavel.estado === "transferencia"
+              ) {
+                total = Math.max(0, total - 1);
+              }
               const presentes = estados.filter(
-                (estado) => estado !== "ausente",
+                (estado) =>
+                  estado === "frequente" || estado === "reposicao",
               ).length;
               return {
                 ...linha,
                 estados,
-                percentual: linha.total
-                  ? Math.round((presentes / linha.total) * 1000) / 10
+                reposicoes_pendentes: pendentes,
+                total,
+                percentual: total
+                  ? Math.round((presentes / total) * 1000) / 10
                   : null,
               };
             }),
@@ -209,13 +246,26 @@ export function MatrizChamadaPage() {
       }
       return total;
     },
-    { frequente: 0, reposicao: 0, ausente: 0 } as Record<
-      EstadoPresenca,
-      number
-    >,
+    {
+      frequente: 0,
+      reposicao: 0,
+      ausente: 0,
+      transferencia: 0,
+    } as Record<EstadoPresenca, number>,
   );
   const totalPresencas =
     contagem.frequente + contagem.reposicao + contagem.ausente;
+  const totalRegistros = totalPresencas + contagem.transferencia;
+  const transferenciasPendentes = linhas.reduce(
+    (soma, linha) =>
+      soma +
+      linha.estados.filter(
+        (estado, indice) =>
+          estado === "transferencia" &&
+          Boolean(linha.reposicoes_pendentes?.[indice]),
+      ).length,
+    0,
+  );
 
   return (
     <>
@@ -262,21 +312,32 @@ export function MatrizChamadaPage() {
         </div>
       ) : null}
 
-      {houveChamada && totalPresencas > 0 ? (
+      {houveChamada && totalRegistros > 0 ? (
         <Card title="Resumo de presenças" className={styles.resumoCard}>
           <div className={styles.resumo}>
             <Grafico
               tipo="donut"
               altura={220}
-              rotulo="Distribuição das presenças da turma entre frequente, reposição e ausente"
+              rotulo="Distribuição dos registros da turma entre frequente, reposição, ausente e transferência"
               series={[
                 contagem.frequente,
                 contagem.reposicao,
                 contagem.ausente,
+                contagem.transferencia,
               ]}
               opcoes={{
-                labels: ["Frequente", "Reposição", "Ausente"],
-                colors: [cores.verde, cores.amarelo, cores.vermelho],
+                labels: [
+                  "Frequente",
+                  "Reposição",
+                  "Ausente",
+                  "Transferência",
+                ],
+                colors: [
+                  cores.verde,
+                  cores.amarelo,
+                  cores.vermelho,
+                  cores.azul,
+                ],
                 legend: { show: false },
                 stroke: { width: 2, colors: [cores.fundo] },
                 plotOptions: {
@@ -287,8 +348,8 @@ export function MatrizChamadaPage() {
                         show: true,
                         total: {
                           show: true,
-                          label: "Presenças",
-                          formatter: () => String(totalPresencas),
+                          label: "Registros",
+                          formatter: () => String(totalRegistros),
                         },
                       },
                     },
@@ -315,6 +376,21 @@ export function MatrizChamadaPage() {
                 <span>Ausente</span>
                 <strong>{contagem.ausente}</strong>
               </li>
+              <li>
+                <span className={`${styles.amostra} ${styles.azul}`} />
+                <span>Transferência</span>
+                <strong>{contagem.transferencia}</strong>
+              </li>
+              {transferenciasPendentes > 0 ? (
+                <li className={styles.pendenteNota}>
+                  <span
+                    className={`${styles.amostra} ${styles.amostraPendente}`}
+                  />
+                  <span>
+                    {transferenciasPendentes} com reposição pendente
+                  </span>
+                </li>
+              ) : null}
             </ul>
           </div>
         </Card>
@@ -377,8 +453,13 @@ export function MatrizChamadaPage() {
               <span className={`${styles.amostra} ${styles.vermelha}`} />
               Ausente
             </span>
+            <span>
+              <span className={`${styles.amostra} ${styles.azul}`} />
+              Transferência ⇄
+            </span>
             <span className={styles.dica}>
-              Botão direito para alterar o estado
+              Botão direito para alterar o estado · ponto no canto = reposição
+              pendente
             </span>
           </p>
 
@@ -387,8 +468,13 @@ export function MatrizChamadaPage() {
             linhas={linhas}
             carregando={salvarPresenca.isPending}
             permitirCliqueNasCelulas={false}
-            onMudarEstado={(alunoId, chamadaId, estado) =>
-              salvarPresenca.mutate({ alunoId, chamadaId, estado })
+            onMudarEstado={(alunoId, chamadaId, estado, reposicaoPendente) =>
+              salvarPresenca.mutate({
+                alunoId,
+                chamadaId,
+                estado,
+                reposicaoPendente,
+              })
             }
             acoesColuna={(chamada) => (
               <div className={styles.acoesColuna}>

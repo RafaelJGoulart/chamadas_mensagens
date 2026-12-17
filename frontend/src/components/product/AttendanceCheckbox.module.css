@@ -1,4 +1,5 @@
 .caixa {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -55,6 +56,28 @@
   box-shadow: 0 0 0 3px var(--warn-soft);
 }
 
+.transferencia {
+  border-color: var(--transfer);
+  background: var(--transfer);
+  color: #fff;
+}
+
+.transferencia:hover:not(:disabled):not(:focus-visible) {
+  box-shadow: 0 0 0 3px var(--transfer-soft);
+}
+
+.pendente::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--transfer);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
 .marca {
   display: block;
   width: 6px;
@@ -64,10 +87,18 @@
   transform: translateY(-1px) rotate(45deg);
 }
 
+.simbolo {
+  display: block;
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 700;
+  transform: translateY(-1px);
+}
+
 .menu {
   position: fixed;
   z-index: var(--z-modal);
-  min-width: 184px;
+  min-width: 212px;
   padding: 4px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -97,6 +128,23 @@
   background: var(--surface-2);
 }
 
+.secao {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.secaoTitulo {
+  padding: 4px 10px 2px;
+  color: var(--text-3);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .amostra {
   flex: none;
   width: 14px;
@@ -113,6 +161,22 @@
 .amostraReposicao {
   border-color: var(--warn);
   background: var(--warn);
+}
+
+.amostraTransferencia {
+  border-color: var(--transfer);
+  background: var(--transfer);
+}
+
+.amostraPendente {
+  border-color: var(--transfer);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--transfer);
+}
+
+.amostraDispensada {
+  border-color: var(--transfer);
+  background: var(--transfer-soft);
 }
 
 .amostraAusente {

@@ -2,11 +2,20 @@
 from datetime import date
 
 from flask import Blueprint, jsonify, request
-from sqlalchemy import func
+from sqlalchemy import case, func
 
 from api.serializers import chamada_json, materia_json, turma_json
 from extensions import db
-from models import ESTADOS_PRESENCA, Chamada, Materia, Presenca, Turma
+from models import (
+    ESTADOS_PRESENCA,
+    FREQUENTE,
+    REPOSICAO,
+    TRANSFERENCIA,
+    Chamada,
+    Materia,
+    Presenca,
+    Turma,
+)
 from services.chamadas import (
     matriz_da_turma,
     mover_chamada,
@@ -103,26 +112,78 @@ def criar():
     methods=["PATCH"],
 )
 def presenca(chamada_id, aluno_id):
-    """Atualiza o estado de presença de um aluno na chamada."""
-    estado = _corpo().get("estado", "")
+    """Atualiza o estado de presença de um aluno na chamada.
+
+    Aceita também a situação da reposição (``reposicao_pendente``), que só
+    é válida quando o estado é ``transferencia``. Transferência fica fora do
+    cálculo de frequência (não é presença nem falta).
+    """
+    corpo = _corpo()
+    estado = corpo.get("estado", "")
     if estado not in ESTADOS_PRESENCA:
         return jsonify({"erro": "Estado de presença inválido."}), 400
 
-    resultado = registrar_presenca(chamada_id, aluno_id, estado)
+    reposicao_pendente = corpo.get("reposicao_pendente", False)
+    if not isinstance(reposicao_pendente, bool):
+        if reposicao_pendente in (0, 1):
+            reposicao_pendente = bool(reposicao_pendente)
+        else:
+            return jsonify({"erro": "Situação da reposição inválida."}), 400
+    if estado != TRANSFERENCIA and reposicao_pendente:
+        return (
+            jsonify(
+                {
+                    "erro": (
+                        "A situação da reposição só se aplica à transferência."
+                    )
+                }
+            ),
+            400,
+        )
+
+    try:
+        resultado = registrar_presenca(
+            chamada_id,
+            aluno_id,
+            estado,
+            reposicao_pendente=(
+                reposicao_pendente if estado == TRANSFERENCIA else False
+            ),
+        )
+    except ValueError as erro:
+        return jsonify({"erro": str(erro)}), 400
     if resultado is None:
         return jsonify({"erro": "Chamada ou aluno não encontrado."}), 404
 
     totais = (
         db.session.query(
             func.count(Presenca.id),
-            func.sum(Presenca.estado.in_(("frequente", "reposicao"))),
+            func.coalesce(
+                func.sum(
+                    case(
+                        (Presenca.estado.in_((FREQUENTE, REPOSICAO)), 1),
+                        else_=0,
+                    )
+                ),
+                0,
+            ),
         )
-        .filter(Presenca.chamada_id == chamada_id)
+        .filter(
+            Presenca.chamada_id == chamada_id,
+            Presenca.estado != TRANSFERENCIA,
+        )
         .one()
     )
-    frequencia = percentual_frequencia_totais(totais[0], totais[1] or 0)
+    frequencia = percentual_frequencia_totais(
+        totais[0] or 0, totais[1] or 0
+    )
     return jsonify(
-        {"estado": resultado.estado, "frequencia": frequencia}
+        {
+            "estado": resultado.estado,
+            "reposicao_pendente": bool(resultado.reposicao_pendente),
+            "observacao": resultado.observacao or "",
+            "frequencia": frequencia,
+        }
     )
 
 

@@ -99,7 +99,8 @@ entity "presencas" as presencas {
   --
   * chamada_id : INTEGER <<FK>>
   * aluno_id : INTEGER <<FK>>
-  * estado : VARCHAR(10)
+  * estado : VARCHAR(15)
+  * reposicao_pendente : BOOLEAN <<DEFAULT 0>>
   observacao : TEXT
 }
 
@@ -194,7 +195,20 @@ note bottom of presencas
   UK uq_presenca_chamada_aluno:
   (chamada_id, aluno_id)
   CHECK ck_presenca_estado:
-  estado IN ('ausente','frequente','reposicao')
+  estado IN ('ausente','frequente','reposicao','transferencia')
+  CHECK ck_presenca_reposicao_pendente:
+  reposicao_pendente IN (0,1) AND
+  (estado = 'transferencia' OR reposicao_pendente = 0)
+
+  reposicao_pendente e a situacao da reposicao
+  da transferencia: 1 = pendente, 0 = dispensada
+  (nas demais presencas sempre 0).
+
+  Ao sair de transferencia, a origem e anotada
+  em observacao (sem sobrescrever o texto atual).
+  Em bancos antigos, migracao idempotente no
+  startup reconstroi a tabela preservando ids,
+  estados e observacoes.
 end note
 
 note bottom of contatos

@@ -31,6 +31,8 @@
   --err-soft: #fce9e8;
   --info: #0284c7;
   --info-soft: #e0f2fe;
+  --transfer: #0d6efd;
+  --transfer-soft: #dbe8ff;
 
   --focus: 0 0 0 3px rgba(37, 99, 235, 0.35);
   --focus-err: 0 0 0 3px rgba(209, 54, 47, 0.3);
@@ -82,6 +84,8 @@
   --err-soft: #381a18;
   --info: #38bdf8;
   --info-soft: #0c2a3d;
+  --transfer: #0d6efd;
+  --transfer-soft: rgba(13, 110, 253, 0.22);
 
   --focus: 0 0 0 3px rgba(107, 155, 255, 0.4);
   --focus-err: 0 0 0 3px rgba(242, 109, 101, 0.35);

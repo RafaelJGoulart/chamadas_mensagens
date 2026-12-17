@@ -8,21 +8,33 @@ const ROTULOS: Record<EstadoPresenca, string> = {
   frequente: "Presente",
   ausente: "Ausente",
   reposicao: "Reposição",
+  transferencia: "Transferência",
 };
 
 const OPCOES: { valor: EstadoPresenca; rotulo: string; amostra: string }[] = [
   { valor: "frequente", rotulo: "Presente", amostra: "amostraFrequente" },
   { valor: "reposicao", rotulo: "Reposição", amostra: "amostraReposicao" },
+  {
+    valor: "transferencia",
+    rotulo: "Transferência",
+    amostra: "amostraTransferencia",
+  },
   { valor: "ausente", rotulo: "Ausente", amostra: "amostraAusente" },
 ];
 
 export interface AttendanceCheckboxProps {
   estado: EstadoPresenca;
-  onChange: (estado: EstadoPresenca) => void;
+  /**
+   * Segundo argumento indica a situação da reposição (pendente/dispensada)
+   * quando o estado escolhido é `transferencia`.
+   */
+  onChange: (estado: EstadoPresenca, reposicaoPendente?: boolean) => void;
   /** Nome do aluno para o rótulo acessível. */
   alunoNome: string;
   /** Data já formatada, usada no rótulo acessível. */
   data: string;
+  /** Situação da reposição quando `estado` é `transferencia`. */
+  reposicaoPendente?: boolean;
   disabled?: boolean;
   /**
    * Permite alternar presente/ausente com o clique esquerdo.
@@ -33,19 +45,20 @@ export interface AttendanceCheckboxProps {
 }
 
 /**
- * Checkbox de presença com três cores: vazio/vermelho = ausente,
- * verde = presente e amarelo = reposição.
+ * Checkbox de presença com quatro estados visuais: vazio/vermelho = ausente,
+ * verde = presente, amarelo = reposição e azul = transferência (⇄).
  *
- * Quando `permitirClique` está ativo (padrão, chamadas em lançamento), o
- * clique alterna entre presente e ausente. O menu de estados abre sempre com
- * o botão direito ou Shift+Enter; em chamadas já lançadas é a única forma de
- * alterar o estado.
+ * A transferência tem uma situação de reposição separada (dispensada ou
+ * pendente), escolhida no próprio menu quando o estado é transferência.
+ * O menu de estados abre sempre com o botão direito ou Shift+Enter; em
+ * chamadas já lançadas é a única forma de alterar o estado.
  */
 export function AttendanceCheckbox({
   estado,
   onChange,
   alunoNome,
   data,
+  reposicaoPendente = false,
   disabled = false,
   permitirClique = true,
 }: AttendanceCheckboxProps) {
@@ -62,8 +75,8 @@ export function AttendanceCheckbox({
   function abrirMenu(x: number, y: number) {
     if (disabled) return;
     setPosicao({
-      x: Math.max(8, Math.min(x, window.innerWidth - 200)),
-      y: Math.max(8, Math.min(y, window.innerHeight - 168)),
+      x: Math.max(8, Math.min(x, window.innerWidth - 236)),
+      y: Math.max(8, Math.min(y, window.innerHeight - 260)),
     });
   }
 
@@ -117,7 +130,13 @@ export function AttendanceCheckbox({
   }, [aberto]);
 
   const marcado = estado !== "ausente";
-  const rotulo = `Presença de ${alunoNome} em ${data}: ${ROTULOS[estado]}`;
+  const descricao =
+    estado === "transferencia"
+      ? `Transferência — reposição ${
+          reposicaoPendente ? "pendente" : "dispensada"
+        }`
+      : ROTULOS[estado];
+  const rotulo = `Presença de ${alunoNome} em ${data}: ${descricao}`;
   const instrucao = permitirClique
     ? "clique para alternar, botão direito para escolher"
     : "botão direito para alterar o estado";
@@ -128,10 +147,18 @@ export function AttendanceCheckbox({
         ref={botao}
         type="button"
         role="checkbox"
-        aria-checked={estado === "reposicao" ? "mixed" : marcado}
+        aria-checked={
+          estado === "reposicao" || estado === "transferencia"
+            ? "mixed"
+            : marcado
+        }
         aria-label={rotulo}
-        title={`${ROTULOS[estado]} · ${instrucao}`}
-        className={`${styles.caixa} ${styles[estado]}`}
+        title={`${descricao} · ${instrucao}`}
+        className={`${styles.caixa} ${styles[estado]} ${
+          estado === "transferencia" && reposicaoPendente
+            ? styles.pendente
+            : ""
+        }`}
         disabled={disabled}
         onClick={alternar}
         onContextMenu={(evento) => {
@@ -148,7 +175,13 @@ export function AttendanceCheckbox({
           }
         }}
       >
-        {marcado ? <span className={styles.marca} aria-hidden="true" /> : null}
+        {estado === "transferencia" ? (
+          <span className={styles.simbolo} aria-hidden="true">
+            ⇄
+          </span>
+        ) : marcado ? (
+          <span className={styles.marca} aria-hidden="true" />
+        ) : null}
       </button>
 
       {aberto
@@ -169,7 +202,19 @@ export function AttendanceCheckbox({
                     role="menuitemradio"
                     aria-checked={ativo}
                     className={styles.item}
+                    title={
+                      estado === "transferencia" &&
+                      opcao.valor === "reposicao"
+                        ? "Registrar reposição do conteúdo transferido"
+                        : undefined
+                    }
                     onClick={() => {
+                      if (opcao.valor === "transferencia") {
+                        if (estado !== "transferencia") {
+                          onChange("transferencia", false);
+                        }
+                        return;
+                      }
                       onChange(opcao.valor);
                       fecharMenu(true);
                     }}
@@ -185,6 +230,56 @@ export function AttendanceCheckbox({
                   </button>
                 );
               })}
+
+              {estado === "transferencia" ? (
+                <div
+                  className={styles.secao}
+                  role="group"
+                  aria-label="Situação da reposição"
+                >
+                  <span className={styles.secaoTitulo}>
+                    Situação da reposição
+                  </span>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={reposicaoPendente}
+                    className={styles.item}
+                    onClick={() => {
+                      onChange("transferencia", true);
+                      fecharMenu(true);
+                    }}
+                  >
+                    <span
+                      className={`${styles.amostra} ${styles.amostraPendente}`}
+                      aria-hidden="true"
+                    />
+                    Reposição pendente
+                    {reposicaoPendente ? (
+                      <Icon name="check" size={14} className={styles.marcador} />
+                    ) : null}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={!reposicaoPendente}
+                    className={styles.item}
+                    onClick={() => {
+                      onChange("transferencia", false);
+                      fecharMenu(true);
+                    }}
+                  >
+                    <span
+                      className={`${styles.amostra} ${styles.amostraDispensada}`}
+                      aria-hidden="true"
+                    />
+                    Reposição dispensada
+                    {!reposicaoPendente ? (
+                      <Icon name="check" size={14} className={styles.marcador} />
+                    ) : null}
+                  </button>
+                </div>
+              ) : null}
             </div>,
             document.body,
           )

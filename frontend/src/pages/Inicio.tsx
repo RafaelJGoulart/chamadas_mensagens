@@ -39,6 +39,8 @@ interface Mensal {
   alunos_frequentes: number;
   alunos_abaixo: number;
   percentual_frequentes: number | null;
+  total_transferencias?: number;
+  transferencias_pendentes?: number;
   por_turma: TurmaMes[];
 }
 
@@ -163,6 +165,17 @@ export function InicioPage() {
             {periodo.mes === hojePeriodo.mes && periodo.ano === hojePeriodo.ano
               ? "No mês atual"
               : "No período selecionado"}
+          </span>
+        </Card>
+        <Card>
+          <span className={styles.rotulo}>Transferências no mês</span>
+          <strong className={styles.numero}>
+            {mensal.data?.total_transferencias ?? "—"}
+          </strong>
+          <span className={styles.rodapeIndicador}>
+            {(mensal.data?.transferencias_pendentes ?? 0) > 0
+              ? `${mensal.data?.transferencias_pendentes} com reposição pendente`
+              : "Sem reposição pendente"}
           </span>
         </Card>
       </div>

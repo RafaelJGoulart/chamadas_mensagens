@@ -93,6 +93,20 @@
   background: var(--err);
 }
 
+.azul {
+  background: var(--transfer);
+}
+
+.amostraPendente {
+  border: 2px solid var(--transfer);
+  background: var(--surface);
+}
+
+.pendenteNota {
+  color: var(--transfer);
+  font-size: 0.8rem;
+}
+
 .acoesColuna {
   display: flex;
   align-items: center;

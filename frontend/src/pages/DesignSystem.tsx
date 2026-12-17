@@ -46,6 +46,7 @@ const CORES = [
   ["--warn", "Atenção"],
   ["--err", "Erro"],
   ["--info", "Informação"],
+  ["--transfer", "Transferência"],
   ["--text", "Texto"],
   ["--text-2", "Texto 2"],
   ["--surface", "Superfície"],
@@ -100,20 +101,23 @@ const MATRIZ_INICIAL: LinhaMatriz[] = [
   {
     aluno: ALUNOS[0],
     estados: ["frequente", "frequente", "frequente"],
+    reposicoes_pendentes: [false, false, false],
     percentual: 100,
     total: 3,
   },
   {
     aluno: ALUNOS[1],
     estados: ["frequente", "ausente", "reposicao"],
+    reposicoes_pendentes: [false, false, false],
     percentual: 66.7,
     total: 3,
   },
   {
     aluno: ALUNOS[2],
-    estados: ["ausente", "ausente", "frequente"],
-    percentual: 33.3,
-    total: 3,
+    estados: ["ausente", "transferencia", "frequente"],
+    reposicoes_pendentes: [false, true, false],
+    percentual: 50,
+    total: 2,
   },
 ];
 
@@ -147,6 +151,7 @@ export function DesignSystemPage() {
     alunoId: number,
     chamadaId: number,
     estado: EstadoPresenca,
+    reposicaoPendente = false,
   ) {
     setMatriz((atual) =>
       atual.map((linha) => {
@@ -158,12 +163,37 @@ export function DesignSystemPage() {
           return linha;
         }
         const estados = [...linha.estados];
+        const estadoAnterior = estados[indice] ?? "ausente";
         estados[indice] = estado;
-        const presentes = estados.filter((item) => item !== "ausente").length;
+        const pendentes = [...(linha.reposicoes_pendentes ?? [])];
+        while (pendentes.length < estados.length) {
+          pendentes.push(false);
+        }
+        pendentes[indice] =
+          estado === "transferencia" ? reposicaoPendente : false;
+        let total = linha.total;
+        if (
+          estadoAnterior === "transferencia" &&
+          estado !== "transferencia"
+        ) {
+          total += 1;
+        } else if (
+          estadoAnterior !== "transferencia" &&
+          estado === "transferencia"
+        ) {
+          total = Math.max(0, total - 1);
+        }
+        const presentes = estados.filter(
+          (item) => item === "frequente" || item === "reposicao",
+        ).length;
         return {
           ...linha,
           estados,
-          percentual: Math.round((presentes * 1000) / estados.length) / 10,
+          reposicoes_pendentes: pendentes,
+          total,
+          percentual: total
+            ? Math.round((presentes * 1000) / total) / 10
+            : null,
         };
       }),
     );
@@ -517,7 +547,9 @@ export function DesignSystemPage() {
             <Alert variant="info">
               Cada célula é um checkbox colorido. Clique alterna presente e
               ausente em chamadas em lançamento; em chamadas já lançadas,
-              botão direito (ou Shift+Enter) escolhe o estado.
+              botão direito (ou Shift+Enter) escolhe o estado. Transferência
+              (azul ⇄) tem situação de reposição própria, dispensada ou
+              pendente.
             </Alert>
           </div>
           <AttendanceMatrix
@@ -606,10 +638,20 @@ export function DesignSystemPage() {
               tipo="donut"
               altura={260}
               rotulo="Exemplo de distribuição de presenças em gráfico de rosca"
-              series={[18, 4, 3]}
+              series={[18, 4, 3, 2]}
               opcoes={{
-                labels: ["Frequente", "Reposição", "Ausente"],
-                colors: [cores.verde, cores.amarelo, cores.vermelho],
+                labels: [
+                  "Frequente",
+                  "Reposição",
+                  "Ausente",
+                  "Transferência",
+                ],
+                colors: [
+                  cores.verde,
+                  cores.amarelo,
+                  cores.vermelho,
+                  cores.azul,
+                ],
                 legend: { position: "bottom" },
                 stroke: { width: 2, colors: [cores.fundo] },
                 plotOptions: {
@@ -620,8 +662,8 @@ export function DesignSystemPage() {
                         show: true,
                         total: {
                           show: true,
-                          label: "Presenças",
-                          formatter: () => "25",
+                          label: "Registros",
+                          formatter: () => "27",
                         },
                       },
                     },
