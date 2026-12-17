@@ -134,6 +134,20 @@ thead .nome {
   background: color-mix(in srgb, var(--brand-soft) 75%, var(--surface));
 }
 
+.tabela.focoNova thead th:not(.nome):not(.colunaNova),
+.tabela.focoNova tbody td:not(.celulaNova) {
+  position: relative;
+}
+
+.tabela.focoNova thead th:not(.nome):not(.colunaNova)::after,
+.tabela.focoNova tbody td:not(.celulaNova)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.38);
+  pointer-events: none;
+}
+
 @media (max-width: 760px) {
   .tabela .colunaNova,
   .tabela .celulaNova {

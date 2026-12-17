@@ -23,6 +23,9 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 - A tela de nova chamada escolhe turma e matéria e abre a matriz já com a nova
   coluna pronta; a matriz também permite lançar a primeira chamada quando a
   matéria ainda não tem aulas.
+- Enquanto a nova chamada está aberta, as colunas já lançadas recebem uma
+  camada preta translúcida, mantendo em destaque os nomes dos alunos e a nova
+  coluna.
 - Matérias com chamadas lançadas continuam sem poder ser removidas, com aviso
   na própria lista de matérias do curso.
 - `PATCH /api/cursos/<id>` aceita a lista `materias` e valida nomes duplicados,

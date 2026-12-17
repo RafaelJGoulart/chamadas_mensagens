@@ -713,6 +713,7 @@ export function MatrizChamadaPage() {
             linhas={linhas}
             carregando={salvarPresenca.isPending || criarChamada.isPending}
             permitirCliqueNasCelulas={false}
+            focarNovaChamada={adicionando}
             onMudarEstado={(alunoId, chamadaId, estado, reposicaoPendente) =>
               salvarPresenca.mutate({
                 alunoId,

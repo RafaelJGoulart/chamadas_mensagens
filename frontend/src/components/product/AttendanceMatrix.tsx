@@ -34,6 +34,11 @@ export interface AttendanceMatrixProps {
     cabecalho: ReactNode;
     celula: (linha: LinhaMatriz) => ReactNode;
   };
+  /**
+   * Escurece as colunas já lançadas com uma camada preta translúcida,
+   * mantendo em destaque o nome dos alunos e a coluna de nova chamada.
+   */
+  focarNovaChamada?: boolean;
 }
 
 function formatarData(iso: string): string {
@@ -60,6 +65,7 @@ export function AttendanceMatrix({
   carregando = false,
   permitirCliqueNasCelulas = true,
   novaChamada,
+  focarNovaChamada = false,
 }: AttendanceMatrixProps) {
   if (
     !carregando &&
@@ -70,7 +76,12 @@ export function AttendanceMatrix({
 
   return (
     <div className={styles.envolve}>
-      <table className={styles.tabela} aria-busy={carregando || undefined}>
+      <table
+        className={`${styles.tabela} ${
+          focarNovaChamada && novaChamada ? styles.focoNova : ""
+        }`}
+        aria-busy={carregando || undefined}
+      >
         <caption className="sr-only">
           Matriz de presenças por aluno e data de chamada
         </caption>

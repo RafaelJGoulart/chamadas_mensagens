@@ -239,8 +239,10 @@ total = registros exceto transferencia
   turma/data/matéria).
 - **Nova chamada:** o botão na matriz abre a coluna destacada inline (sem sair
   da tela e sem modais), com data, conteúdo, observação, checkboxes de presença
-  e botões Lançar/Cancelar; o clique esquerdo alterna ausente/frequente e o
-  botão direito escolhe os demais estados. Ao salvar, envia `POST /api/chamadas`
+  e botões Lançar/Cancelar; enquanto aberta, as demais colunas recebem uma
+  camada preta translúcida e só os nomes dos alunos e a nova coluna ficam em
+  destaque. O clique esquerdo alterna ausente/frequente e o botão direito
+  escolhe os demais estados. Ao salvar, envia `POST /api/chamadas`
   com `presencas` e fecha a coluna. A tela `/chamadas/nova` apenas escolhe
   turma/matéria e abre a matriz com `?nova=1`; quando a matéria ainda não tem
   chamadas, a matriz aparece direto com a coluna de lançamento.
