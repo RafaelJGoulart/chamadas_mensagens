@@ -8,13 +8,20 @@
   margin: 0;
 }
 
+html,
+body,
+#root {
+  height: 100%;
+}
+
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
-  min-height: 100vh;
+  min-height: 100%;
+  overflow: hidden;
   font: 400 16px/1.55 var(--font);
   background: var(--bg);
   color: var(--text);

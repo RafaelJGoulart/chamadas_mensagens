@@ -9,7 +9,7 @@ continue trabalhando sem precisar explorar o código do zero.
 
 Sistema **local** de chamadas e frequência para turmas de Informática.
 Usuário único (um professor), sem login, sem nuvem, sem APIs externas.
-Roda em `http://127.0.0.1:5000`. **Versão atual: 2.0.0** (ver `CHANGELOG.md`).
+Roda em `http://127.0.0.1:5000`. **Versão atual: 2.1.0** (ver `CHANGELOG.md`).
 
 Tecnologias:
 
@@ -292,6 +292,10 @@ a linha não oferece o botão.
 - Tokens em `frontend/src/styles/tokens.css`; temas claro/escuro via
   `prefers-color-scheme` + preferência salva em `localStorage`
   (`sistema-tema`), aplicada antes da primeira pintura;
+- Layout com menu lateral fixo em toda a altura da viewport (`AppShell`), com
+  rolagem própria da navegação e da área de conteúdo; em telas estreitas o
+  menu vira uma trilha de ícones. Diálogos (`Modal`) limitam a altura à
+  viewport e rolam apenas o corpo, mantendo cabeçalho e ações visíveis;
 - Figtree self-hosted em `frontend/src/assets/fonts` (sem CDN);
 - Ícones Feather gerados de `app/static/icons` (`npm.cmd run icones`);
 - Gráficos com ApexCharts (Community, gratuito) empacotado no build local,

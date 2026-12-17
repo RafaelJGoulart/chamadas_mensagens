@@ -14,6 +14,7 @@
   flex-direction: column;
   width: 100%;
   max-height: calc(100vh - 2 * var(--s4));
+  max-height: calc(100dvh - 2 * var(--s4));
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
@@ -38,6 +39,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--s4);
+  flex: none;
   padding: var(--s5) var(--s5) var(--s4);
 }
 
@@ -53,8 +55,11 @@
 }
 
 .corpo {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 0 var(--s5) var(--s5);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .acoes {
@@ -62,6 +67,7 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--s2);
+  flex: none;
   padding: var(--s4) var(--s5);
   border-top: 1px solid var(--border);
 }
@@ -81,6 +87,7 @@
 
   .dialogo {
     max-height: calc(100vh - 2 * var(--s3));
+    max-height: calc(100dvh - 2 * var(--s3));
   }
 
   .cabecalho,

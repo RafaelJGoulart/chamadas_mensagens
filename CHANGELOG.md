@@ -3,7 +3,7 @@
 Todas as mudanças relevantes do Sistema de Chamadas.
 O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
-## [Não lançado]
+## [2.1.0] — 2026-12-17
 
 ### Adicionado
 
@@ -18,6 +18,10 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 
 ### Alterado
 
+- Menu superior substituído por menu lateral fixo em toda a altura da
+  viewport, com grupos de navegação, ícones, rolagem própria e versão visível;
+  a área de conteúdo também tem rolagem independente e os diálogos rolam
+  apenas o próprio corpo.
 - Transferência não conta como presença real nem como falta: fica fora do
   denominador da frequência e das contagens de faltas, não gera mensagem
   automática de ausência e quebra a sequência de faltas consecutivas.

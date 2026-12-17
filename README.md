@@ -6,7 +6,7 @@
 
 **Chamada, frequência e contato com alunos — local, offline e sem login.**
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-2.0.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-2.1.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![Python](https://img.shields.io/badge/Python-3.12-3776ab?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.1-000000?style=flat-square&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 [![React](https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
@@ -418,6 +418,8 @@ resetar, resetar+popular ou resumo).
 
 O histórico completo está em [CHANGELOG.md](CHANGELOG.md).
 
+- **2.1.0** — estado de transferência com situação de reposição separada,
+  menu lateral fixo com rolagem independente e diálogos com rolagem própria;
 - **2.0.0** — interface em React, tema azul, gráficos com ApexCharts e
   documentação renovada;
 - **1.0.0** — primeira versão estável: cadastros, chamadas, relatórios em PDF e
