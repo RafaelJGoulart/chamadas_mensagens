@@ -49,6 +49,75 @@
   padding-top: var(--s2);
 }
 
+.secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  padding-top: var(--s5);
+  border-top: 1px solid var(--border);
+}
+
+.secaoTopo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.secaoTitulo {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.secaoDescricao {
+  margin: 4px 0 0;
+  max-width: 70ch;
+  color: var(--text-2);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.listaMaterias {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linhaMateria {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.entradaMateria {
+  flex: 1;
+  min-width: 0;
+}
+
+.contagemMateria,
+.novaMateria {
+  flex: none;
+  color: var(--text-3);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.novaMateria {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.semMaterias {
+  margin: 0;
+  color: var(--text-3);
+  font-size: 0.875rem;
+}
+
 @media (max-width: 640px) {
   .barra {
     padding: var(--s3) var(--s4);

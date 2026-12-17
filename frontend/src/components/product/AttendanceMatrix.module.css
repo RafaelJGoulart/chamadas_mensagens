@@ -100,6 +100,50 @@ thead .nome {
   color: var(--text-3);
 }
 
+.tabela .colunaNova,
+.tabela .celulaNova {
+  position: sticky;
+  right: 0;
+  width: 280px;
+  min-width: 280px;
+  border-left: 2px solid var(--brand);
+  background: color-mix(in srgb, var(--brand-soft) 55%, var(--surface));
+  box-shadow: -8px 0 16px -12px rgba(15, 23, 42, 0.45);
+}
+
+.tabela .colunaNova {
+  z-index: 3;
+  padding: var(--s3) !important;
+  vertical-align: top;
+  text-align: left !important;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.tabela .celulaNova {
+  z-index: 2;
+  text-align: center !important;
+  vertical-align: middle;
+}
+
+.tabela tbody tr:hover .celulaNova {
+  background: color-mix(in srgb, var(--brand-soft) 75%, var(--surface));
+}
+
+@media (max-width: 760px) {
+  .tabela .colunaNova,
+  .tabela .celulaNova {
+    position: static;
+    width: 250px;
+    min-width: 250px;
+    box-shadow: none;
+  }
+}
+
 @media (max-width: 640px) {
   .nome {
     min-width: 150px;

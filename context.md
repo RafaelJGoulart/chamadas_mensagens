@@ -9,7 +9,7 @@ continue trabalhando sem precisar explorar o código do zero.
 
 Sistema **local** de chamadas e frequência para turmas de Informática.
 Usuário único (um professor), sem login, sem nuvem, sem APIs externas.
-Roda em `http://127.0.0.1:5000`. **Versão atual: 2.1.0** (ver `CHANGELOG.md`).
+Roda em `http://127.0.0.1:5000`. **Versão atual: 2.2.0** (ver `CHANGELOG.md`).
 
 Tecnologias:
 
@@ -34,7 +34,8 @@ Todas as telas estão em React:
 
 - Início/painel (indicadores do mês, turmas e chamadas recentes);
 - Alunos (lista, cadastro, edição, exclusão e matrícula no cadastro);
-- Cursos e matérias (CRUD, ordem canônica e bloqueio de exclusão com chamadas);
+- Cursos e matérias (CRUD unificado na edição do curso, ordem canônica e
+  bloqueio de exclusão com chamadas);
 - Turmas (CRUD, troca de curso com migração para a matéria Neutra);
 - Matrículas (lista, cadastro, edição e exclusão);
 - Chamadas (lista, lançamento e matriz de presenças por matéria);
@@ -163,7 +164,7 @@ Prefixo `/api`. Escritas exigem `X-CSRF-Token` (ou campo `csrf_token`).
 | GET | `/api/cursos` | cursos, com nº de turmas |
 | GET | `/api/cursos/<id>` | curso ou 404 |
 | POST | `/api/cursos` | cria curso (com matéria Neutra) |
-| PATCH | `/api/cursos/<id>` | atualiza nome/descrição |
+| PATCH | `/api/cursos/<id>` | atualiza nome/descrição e, se enviada, substitui a lista `materias` na mesma transação |
 | DELETE | `/api/cursos/<id>` | remove curso e vínculos |
 | GET | `/api/materias?curso_id=` | matérias do curso, com nº de chamadas |
 | POST | `/api/materias` | cria matéria no curso |
@@ -182,7 +183,7 @@ Prefixo `/api`. Escritas exigem `X-CSRF-Token` (ou campo `csrf_token`).
 | GET | `/api/chamadas?turma_id=` | chamadas, mais recentes primeiro |
 | GET | `/api/chamadas/<id>` | chamada ou 404 |
 | GET | `/api/chamadas/turma/<id>?materia=` | matriz (chamadas, alunos e frequência) |
-| POST | `/api/chamadas` | cria chamada (presenças nascem ausentes) |
+| POST | `/api/chamadas` | cria chamada; aceita `presencas` opcional (`aluno_id`, `estado`, `reposicao_pendente`) e as não informadas nascem ausentes |
 | PATCH | `/api/chamadas/<id>/presenca/<aluno_id>` | altera estado e `reposicao_pendente` (só para transferência); devolve `estado`, `reposicao_pendente`, `observacao` e `frequencia` |
 | PATCH | `/api/chamadas/<id>/materia/<materia_id>` | move a chamada de matéria |
 | DELETE | `/api/chamadas/<id>` | remove chamada e presenças |
@@ -230,12 +231,23 @@ total = registros exceto transferencia
   em chamadas já lançadas, o clique esquerdo não altera nada; no fluxo de
   lançamento, o clique alterna presente/ausente. Célula de transferência
   pendente mostra um ponto no canto.
-- **Últimas colunas:** sinalização de coordenação e frequência total do aluno.
+- **Últimas colunas:** sinalização de coordenação e frequência total do aluno;
+  ao lançar uma nova chamada, uma coluna extra destacada (fixa à direita)
+  aparece no final da tabela.
 - **Mover chamada:** select no topo de cada coluna envia
   `PATCH /api/chamadas/<id>/materia/<mid>` (mesmo curso; bloqueia duplicata
   turma/data/matéria).
-- **Nova chamada:** formulário pede turma, matéria, data, conteúdo e
-  observação; as presenças nascem como ausentes e são ajustadas na matriz.
+- **Nova chamada:** o botão na matriz abre a coluna destacada inline (sem sair
+  da tela e sem modais), com data, conteúdo, observação, checkboxes de presença
+  e botões Lançar/Cancelar; o clique esquerdo alterna ausente/frequente e o
+  botão direito escolhe os demais estados. Ao salvar, envia `POST /api/chamadas`
+  com `presencas` e fecha a coluna. A tela `/chamadas/nova` apenas escolhe
+  turma/matéria e abre a matriz com `?nova=1`; quando a matéria ainda não tem
+  chamadas, a matriz aparece direto com a coluna de lançamento.
+- **Editar curso:** `/cursos/<id>/editar` edita nome, descrição e a lista de
+  matérias (adicionar, renomear, remover; bloqueia remover matéria com
+  chamadas e exige ao menos uma matéria). `/cursos/<id>/materias` redireciona
+  para essa tela.
 - **Excluir chamada:** lixeira no topo da coluna, com confirmação.
 
 ---

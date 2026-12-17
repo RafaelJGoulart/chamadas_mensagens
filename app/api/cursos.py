@@ -18,6 +18,8 @@ def _erro_validacao(mensagens):
     campos = {}
     if any("curso" in mensagem.lower() for mensagem in mensagens):
         campos["nome"] = mensagens[0]
+    if any("matéria" in mensagem.lower() for mensagem in mensagens):
+        campos["materias"] = mensagens[0]
     return (
         jsonify(
             {
@@ -66,7 +68,8 @@ def editar(curso_id):
         if campo in corpo:
             dados[campo] = corpo[campo]
 
-    curso, erros = salvar_curso(curso, FormJSON(dados))
+    materias = corpo["materias"] if "materias" in corpo else None
+    curso, erros = salvar_curso(curso, FormJSON(dados), materias=materias)
     if erros:
         return _erro_validacao(erros)
     return jsonify({"curso": curso_json(curso), "mensagem": "Curso salvo."})

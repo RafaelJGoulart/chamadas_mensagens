@@ -5,7 +5,7 @@ import { Logo } from "./Logo";
 import { useTheme } from "../../hooks/useTheme";
 import styles from "./AppShell.module.css";
 
-const VERSAO = "2.1.0";
+const VERSAO = "2.2.0";
 
 interface LinkNavegacao {
   para: string;

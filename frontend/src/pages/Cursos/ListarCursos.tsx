@@ -153,12 +153,6 @@ export function ListarCursosPage() {
                     alvo={curso.nome}
                     acoes={[
                       {
-                        rotulo: "Matérias",
-                        icone: "layers",
-                        onClick: () =>
-                          navegar(`/cursos/${curso.id}/materias`),
-                      },
-                      {
                         rotulo: "Editar",
                         icone: "edit",
                         onClick: () => navegar(`/cursos/${curso.id}/editar`),

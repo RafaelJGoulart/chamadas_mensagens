@@ -3,6 +3,36 @@
 Todas as mudanças relevantes do Sistema de Chamadas.
 O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2.2.0] — 2026-12-17
+
+### Adicionado
+
+- Lançamento de nova chamada direto na matriz da turma: uma coluna destacada no
+  final da tabela reúne data, conteúdo, observação e os checkboxes dos alunos,
+  com clique esquerdo para marcar/desmarcar presença e sem sair da tela ou abrir
+  janelas.
+- Criação de chamada com presenças já marcadas em uma única requisição
+  (`presencas` opcional no `POST /api/chamadas`), validando estado, matrícula e
+  a situação da reposição.
+- Edição de matérias incorporada à tela de edição do curso (`/cursos/<id>/editar`),
+  com inclusão, renomeação e remoção de matérias na mesma transação de nome e
+  descrição; a rota antiga `/cursos/<id>/materias` redireciona para a edição.
+
+### Alterado
+
+- A tela de nova chamada escolhe turma e matéria e abre a matriz já com a nova
+  coluna pronta; a matriz também permite lançar a primeira chamada quando a
+  matéria ainda não tem aulas.
+- Matérias com chamadas lançadas continuam sem poder ser removidas, com aviso
+  na própria lista de matérias do curso.
+- `PATCH /api/cursos/<id>` aceita a lista `materias` e valida nomes duplicados,
+  lista vazia e exclusão de matéria com chamadas de forma atômica.
+
+### Removido
+
+- Tela separada de matérias do curso (`/cursos/<id>/materias` foi mantida como
+  redirecionamento para a edição do curso).
+
 ## [2.1.0] — 2026-12-17
 
 ### Adicionado

@@ -6,7 +6,7 @@
 
 **Chamada, frequência e contato com alunos — local, offline e sem login.**
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-2.1.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-2.2.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![Python](https://img.shields.io/badge/Python-3.12-3776ab?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.1-000000?style=flat-square&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 [![React](https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
@@ -71,7 +71,9 @@ com confirmação.
 ![Matriz de presenças da turma QAMC170002 na matéria Excel](docs/img/matriz.png)
 
 As duas últimas colunas mostram a sinalização de **coordenação** e a
-**frequência total** do aluno no período.
+**frequência total** do aluno no período. Ao lançar uma nova chamada, uma coluna
+destacada aparece no final da matriz, com data, conteúdo, observação e os
+checkboxes de presença para marcar e salvar tudo sem sair da tela.
 
 <details>
 <summary>Ver a matriz de perto</summary>
@@ -116,8 +118,12 @@ de já matricular o aluno em uma turma.
 
 ![Formulário de novo aluno](docs/img/aluno-novo.png)
 
-**Nova chamada** — turma, matéria, data, conteúdo e observação. As presenças
-nascem como ausentes e são ajustadas na matriz.
+**Nova chamada** — escolha turma e matéria; a aula é lançada na própria matriz,
+em uma coluna destacada no final da tabela, com data, conteúdo, observação e
+marcação de presença por clique. As presenças não marcadas nascem como ausentes.
+
+**Curso** — nome, descrição e matérias são editados juntos na mesma tela; é
+possível adicionar, renomear ou remover matérias sem chamadas lançadas.
 
 ![Formulário de nova chamada](docs/img/chamada-nova.png)
 
@@ -230,7 +236,7 @@ negócio.
 |:--|:--|
 | Saúde e CSRF | `GET /api/health` · `GET /api/csrf` · `GET /api/opcoes` |
 | Alunos | `GET/POST /api/alunos` · `GET/PATCH/DELETE /api/alunos/<id>` |
-| Cursos e matérias | `GET/POST /api/cursos` · `GET/POST/PATCH/DELETE /api/materias` |
+| Cursos e matérias | `GET/POST /api/cursos` · `GET/PATCH/DELETE /api/cursos/<id>` (o PATCH aceita `materias`) · `GET/POST/PATCH/DELETE /api/materias` |
 | Turmas | `GET/POST /api/turmas` · `GET/PATCH/DELETE /api/turmas/<id>` |
 | Matrículas | `GET/POST /api/matriculas` · `GET/PATCH/DELETE /api/matriculas/<id>` |
 | Chamadas | `GET/POST /api/chamadas` · `GET /api/chamadas/turma/<id>?materia=` |
@@ -400,10 +406,12 @@ SistemaChamadas/
 
 1. Gere o build e inicie com `python app\app.py`;
 2. Crie curso, turma e alunos (com os três telefones);
-3. Em **Cursos → Matérias**, confira a ordem canônica e crie um curso novo
-   (ele nasce só com a matéria **Neutra**);
+3. Em **Cursos → Editar**, confira a ordem canônica das matérias, adicione ou
+   renomeie matérias e crie um curso novo (ele nasce só com a matéria
+   **Neutra**);
 4. Matricule alunos e teste a busca em **Matrículas**;
-5. Em **Chamadas → Nova chamada**, escolha matéria, data e conteúdo;
+5. Em **Chamadas**, abra uma turma e clique em **Nova chamada**: a coluna
+   destacada no final da matriz recebe data, conteúdo, observação e presenças;
 6. Altere presenças na matriz, teste o botão direito, o **Mover…** e a lixeira;
 7. Confira o **Painel**, a tela **Contato** (modal de WhatsApp) e o PDF em
    **Relatórios**;
@@ -418,6 +426,9 @@ resetar, resetar+popular ou resumo).
 
 O histórico completo está em [CHANGELOG.md](CHANGELOG.md).
 
+- **2.2.0** — nova chamada lançada inline na matriz, com coluna destacada e
+  presenças marcadas por clique, e edição das matérias unificada na tela do
+  curso;
 - **2.1.0** — estado de transferência com situação de reposição separada,
   menu lateral fixo com rolagem independente e diálogos com rolagem própria;
 - **2.0.0** — interface em React, tema azul, gráficos com ApexCharts e

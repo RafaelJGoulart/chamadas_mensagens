@@ -1,4 +1,9 @@
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import {
+  Navigate,
+  createBrowserRouter,
+  RouterProvider,
+  useParams,
+} from "react-router-dom";
 import { AppShell } from "./components/layout/AppShell";
 import { DesignSystemPage } from "./pages/DesignSystem";
 import { InicioPage } from "./pages/Inicio";
@@ -16,8 +21,12 @@ import { FormularioMatriculaPage } from "./pages/Matriculas/FormularioMatricula"
 import { ListarMatriculasPage } from "./pages/Matriculas/ListarMatriculas";
 import { ListarRelatoriosPage } from "./pages/Relatorios/ListarRelatorios";
 import { FormularioContatoPage } from "./pages/Contato/FormularioContato";
-import { ListarMateriasPage } from "./pages/Materias/ListarMaterias";
 import { ImportarPlanilhasPage } from "./pages/Importacao/ImportarPlanilhas";
+
+function RedirecionarMaterias() {
+  const { cursoId } = useParams();
+  return <Navigate to={`/cursos/${cursoId}/editar`} replace />;
+}
 
 const router = createBrowserRouter(
   [
@@ -35,7 +44,7 @@ const router = createBrowserRouter(
         { path: "cursos", element: <ListarCursosPage /> },
         { path: "cursos/novo", element: <FormularioCursoPage /> },
         { path: "cursos/:id/editar", element: <FormularioCursoPage /> },
-        { path: "cursos/:cursoId/materias", element: <ListarMateriasPage /> },
+        { path: "cursos/:cursoId/materias", element: <RedirecionarMaterias /> },
         { path: "matriculas", element: <ListarMatriculasPage /> },
         { path: "matriculas/nova", element: <FormularioMatriculaPage /> },
         { path: "matriculas/:id/editar", element: <FormularioMatriculaPage /> },

@@ -4,6 +4,7 @@ from datetime import date
 from extensions import db
 from models import (
     AUSENTE,
+    ESTADOS_PRESENCA,
     Chamada,
     FREQUENTE,
     Materia,
@@ -231,6 +232,50 @@ def _inteiro(valor):
         return None
 
 
+def _estados_iniciais(dados, alunos_matriculados):
+    """Valida a lista opcional ``presencas`` enviada ao criar a chamada.
+
+    Devolve ``(estados_por_aluno, erros)``. Cada aluno ausente da lista nasce
+    como ``ausente``; os demais usam o estado informado.
+    """
+    informadas = dados.get("presencas")
+    if informadas is None:
+        return {}, []
+    if not isinstance(informadas, list):
+        return None, ["Lista de presenças inválida."]
+
+    estados = {}
+    for item in informadas:
+        if not isinstance(item, dict):
+            return None, ["Lista de presenças inválida."]
+        aluno_id = _inteiro(item.get("aluno_id"))
+        if aluno_id is None:
+            return None, ["Aluno inválido nas presenças."]
+        estado = item.get("estado", "")
+        if estado not in ESTADOS_PRESENCA:
+            return None, ["Estado de presença inválido."]
+        pendente = item.get("reposicao_pendente", False)
+        if isinstance(pendente, bool):
+            pass
+        elif pendente in (0, 1):
+            pendente = bool(pendente)
+        else:
+            return None, ["Situação da reposição inválida."]
+        if estado != TRANSFERENCIA and pendente:
+            return None, [
+                "A situação da reposição só se aplica à transferência."
+            ]
+        if aluno_id not in alunos_matriculados:
+            return None, [
+                "Há aluno não matriculado ativamente nesta turma."
+            ]
+        estados[aluno_id] = (
+            estado,
+            bool(pendente) if estado == TRANSFERENCIA else False,
+        )
+    return estados, []
+
+
 def salvar_chamada(chamada, dados):
     """Cria ou atualiza uma chamada.
 
@@ -238,7 +283,9 @@ def salvar_chamada(chamada, dados):
     e não deixa alterações pendentes na sessão.
 
     Ao criar, gera presença ``ausente`` para cada aluno ativo matriculado,
-    mantendo a matriz de presença consistente.
+    mantendo a matriz de presença consistente. A criação aceita a lista
+    opcional ``presencas`` (``aluno_id``, ``estado``, ``reposicao_pendente``)
+    para lançar os estados marcados na própria matriz.
     """
     turma_id = _inteiro(dados.get("turma_id"))
     turma = db.session.get(Turma, turma_id) if turma_id else None
@@ -269,6 +316,18 @@ def salvar_chamada(chamada, dados):
         return None, ["Já existe chamada desta matéria nessa data."]
 
     criando = chamada is None
+    matriculas = []
+    estados_iniciais = {}
+    if criando:
+        matriculas = Matricula.query.filter_by(
+            turma_id=turma.id, ativa=True
+        ).all()
+        estados_iniciais, erros_presencas = _estados_iniciais(
+            dados, {matricula.aluno_id for matricula in matriculas}
+        )
+        if erros_presencas:
+            return None, erros_presencas
+
     if criando:
         chamada = Chamada()
 
@@ -283,19 +342,18 @@ def salvar_chamada(chamada, dados):
             db.session.add(chamada)
             db.session.flush()
 
-            matriculas = Matricula.query.filter_by(
-                turma_id=turma.id, ativa=True
-            ).all()
-            db.session.add_all(
-                [
+            for matricula in matriculas:
+                estado, pendente = estados_iniciais.get(
+                    matricula.aluno_id, (AUSENTE, False)
+                )
+                db.session.add(
                     Presenca(
                         chamada_id=chamada.id,
                         aluno_id=matricula.aluno_id,
-                        estado=AUSENTE,
+                        estado=estado,
+                        reposicao_pendente=pendente,
                     )
-                    for matricula in matriculas
-                ]
-            )
+                )
         db.session.commit()
     except Exception:
         db.session.rollback()

@@ -1,14 +1,17 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert } from "../../components/base/Alert";
 import { Button } from "../../components/base/Button";
 import { Icon } from "../../components/base/Icon";
+import { Input } from "../../components/form/Input";
+import { Textarea } from "../../components/form/Textarea";
 import { Card } from "../../components/layout/Card";
 import { ConfirmDialog } from "../../components/layout/ConfirmDialog";
 import { EmptyState } from "../../components/layout/EmptyState";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { Tabs } from "../../components/layout/Tabs";
+import { AttendanceCheckbox } from "../../components/product/AttendanceCheckbox";
 import { AttendanceMatrix } from "../../components/product/AttendanceMatrix";
 import { Grafico, coresDoGrafico } from "../../components/product/Grafico";
 import { useApiQuery } from "../../hooks/useApi";
@@ -34,6 +37,17 @@ interface DadosMatriz {
   hoje: string;
 }
 
+interface PresencaLancamento {
+  aluno_id: number;
+  estado: EstadoPresenca;
+  reposicao_pendente: boolean;
+}
+
+interface EstadoNovo {
+  estado: EstadoPresenca;
+  reposicaoPendente: boolean;
+}
+
 function formatarData(iso: string) {
   const [ano, mes, dia] = iso.split("-");
   return dia && mes && ano ? `${dia}/${mes}/${ano}` : iso;
@@ -46,6 +60,17 @@ export function MatrizChamadaPage() {
   const cliente = useQueryClient();
   const [parametros, setParametros] = useSearchParams();
   const [paraExcluir, setParaExcluir] = useState<ChamadaResumo | null>(null);
+  const [adicionando, setAdicionando] = useState(
+    () => parametros.get("nova") === "1",
+  );
+  const [novaData, setNovaData] = useState("");
+  const [novoConteudo, setNovoConteudo] = useState("");
+  const [novaObservacao, setNovaObservacao] = useState("");
+  const [novosEstados, setNovosEstados] = useState<
+    Record<number, EstadoNovo>
+  >({});
+  const [erroNova, setErroNova] = useState("");
+  const inicializouParam = useRef(false);
   const tema = useTemaAtual();
   const cores = coresDoGrafico(tema);
 
@@ -63,6 +88,16 @@ export function MatrizChamadaPage() {
 
   const consulta = useApiQuery<DadosMatriz>(chave, caminho);
   const dados = consulta.data;
+
+  useEffect(() => {
+    if (!adicionando || inicializouParam.current || !dados?.hoje) {
+      return;
+    }
+    inicializouParam.current = true;
+    if (!novaData) {
+      setNovaData(dados.hoje);
+    }
+  }, [adicionando, dados, novaData]);
 
   const salvarPresenca = useMutation({
     mutationFn: (variavel: {
@@ -160,6 +195,51 @@ export function MatrizChamadaPage() {
     },
   });
 
+  const criarChamada = useMutation({
+    mutationFn: (variavel: {
+      data: string;
+      conteudo: string;
+      observacao: string;
+      presencas: PresencaLancamento[];
+    }) =>
+      api<{ chamada: ChamadaResumo; mensagem: string }>("/api/chamadas", {
+        method: "POST",
+        body: {
+          turma_id: id,
+          materia_id: consulta.data?.materia_atual_id ?? null,
+          data: variavel.data,
+          conteudo: variavel.conteudo,
+          observacao: variavel.observacao,
+          presencas: variavel.presencas,
+        },
+      }),
+    onSuccess: (resposta) => {
+      cliente.invalidateQueries({ queryKey: ["chamadas"] });
+      mostrar({
+        mensagem: resposta.mensagem || "Chamada salva.",
+        variant: "success",
+      });
+      setAdicionando(false);
+      setNovaData("");
+      setNovoConteudo("");
+      setNovaObservacao("");
+      setNovosEstados({});
+      setErroNova("");
+      if (parametros.has("nova")) {
+        const proximos = new URLSearchParams(parametros);
+        proximos.delete("nova");
+        setParametros(proximos, { replace: true });
+      }
+    },
+    onError: (erro) => {
+      setErroNova(
+        erro instanceof ApiError
+          ? erro.message
+          : "Não foi possível lançar a chamada.",
+      );
+    },
+  });
+
   const mover = useMutation({
     mutationFn: (variavel: { chamadaId: number; materiaId: number }) =>
       api<{ mensagem: string }>(
@@ -203,6 +283,47 @@ export function MatrizChamadaPage() {
     },
   });
 
+  function abrirNovaChamada() {
+    setAdicionando(true);
+    inicializouParam.current = true;
+    setNovaData(consulta.data?.hoje ?? "");
+    setNovoConteudo("");
+    setNovaObservacao("");
+    setNovosEstados({});
+    setErroNova("");
+    criarChamada.reset();
+  }
+
+  function fecharNovaChamada() {
+    setAdicionando(false);
+    setErroNova("");
+    criarChamada.reset();
+    if (parametros.has("nova")) {
+      const proximos = new URLSearchParams(parametros);
+      proximos.delete("nova");
+      setParametros(proximos, { replace: true });
+    }
+  }
+
+  function mudarEstadoNovo(
+    alunoId: number,
+    estado: EstadoPresenca,
+    reposicaoPendente?: boolean,
+  ) {
+    setNovosEstados((atuais) => {
+      const proximos = { ...atuais };
+      if (estado === "ausente") {
+        delete proximos[alunoId];
+      } else {
+        proximos[alunoId] = {
+          estado,
+          reposicaoPendente: Boolean(reposicaoPendente),
+        };
+      }
+      return proximos;
+    });
+  }
+
   if (consulta.isError) {
     return (
       <>
@@ -232,12 +353,56 @@ export function MatrizChamadaPage() {
     );
   }
 
-  const { turma, materias, materia_atual_id, chamadas, linhas } = dados;
+  const {
+    turma,
+    materias,
+    materia_atual_id,
+    chamadas,
+    linhas,
+    hoje,
+  } = dados;
   const materiaAtual = materias.find(
     (materia) => materia.id === materia_atual_id,
   );
 
   const houveChamada = chamadas.length > 0;
+
+  function lancarNovaChamada() {
+    setErroNova("");
+    if (!materia_atual_id) {
+      setErroNova("Selecione uma matéria.");
+      return;
+    }
+    if (!novaData) {
+      setErroNova("Informe a data da aula.");
+      return;
+    }
+    if (chamadas.some((chamada) => chamada.data === novaData)) {
+      setErroNova("Já existe uma chamada desta matéria nessa data.");
+      return;
+    }
+    const presencas: PresencaLancamento[] = [];
+    for (const linha of linhas) {
+      const registro = novosEstados[linha.aluno.id];
+      if (!registro || registro.estado === "ausente") {
+        continue;
+      }
+      presencas.push({
+        aluno_id: linha.aluno.id,
+        estado: registro.estado,
+        reposicao_pendente:
+          registro.estado === "transferencia"
+            ? registro.reposicaoPendente
+            : false,
+      });
+    }
+    criarChamada.mutate({
+      data: novaData,
+      conteudo: novoConteudo.trim(),
+      observacao: novaObservacao.trim(),
+      presencas,
+    });
+  }
 
   const contagem = linhas.reduce(
     (total, linha) => {
@@ -267,6 +432,84 @@ export function MatrizChamadaPage() {
     0,
   );
 
+  const cabecalhoNova = (
+    <div className={styles.novaColuna}>
+      <span className={styles.novaTitulo}>Nova chamada</span>
+      {erroNova ? (
+        <p className={styles.novaErro} role="alert">
+          {erroNova}
+        </p>
+      ) : null}
+      <label className={styles.novaCampo}>
+        <span>Data *</span>
+        <Input
+          className={styles.novaEntrada}
+          type="date"
+          value={novaData}
+          max={hoje}
+          disabled={criarChamada.isPending}
+          aria-label="Data da aula"
+          onChange={(evento) => {
+            setNovaData(evento.target.value);
+            if (erroNova) setErroNova("");
+          }}
+        />
+      </label>
+      <label className={styles.novaCampo}>
+        <span>Conteúdo</span>
+        <Input
+          className={styles.novaEntrada}
+          value={novoConteudo}
+          maxLength={500}
+          disabled={criarChamada.isPending}
+          placeholder="Assunto da aula"
+          aria-label="Conteúdo da aula"
+          onChange={(evento) => {
+            setNovoConteudo(evento.target.value);
+            if (erroNova) setErroNova("");
+          }}
+        />
+      </label>
+      <label className={styles.novaCampo}>
+        <span>Observação</span>
+        <Textarea
+          className={`${styles.novaEntrada} ${styles.novaTextarea}`}
+          value={novaObservacao}
+          rows={2}
+          maxLength={500}
+          disabled={criarChamada.isPending}
+          placeholder="Opcional"
+          aria-label="Observação da aula"
+          onChange={(evento) => {
+            setNovaObservacao(evento.target.value);
+            if (erroNova) setErroNova("");
+          }}
+        />
+      </label>
+      <div className={styles.novaBotoes}>
+        <Button
+          size="sm"
+          iconLeft={<Icon name="check" />}
+          loading={criarChamada.isPending}
+          onClick={lancarNovaChamada}
+        >
+          Lançar chamada
+        </Button>
+        <Button
+          size="sm"
+          variant="secondary"
+          disabled={criarChamada.isPending}
+          onClick={fecharNovaChamada}
+        >
+          Cancelar
+        </Button>
+      </div>
+      <span className={styles.novaDica}>
+        Clique com o botão esquerdo para marcar presença.
+      </span>
+    </div>
+  );
+
   return (
     <>
       <PageHeader
@@ -281,13 +524,11 @@ export function MatrizChamadaPage() {
         actions={
           <Button
             iconLeft={<Icon name="plus-circle" />}
-            onClick={() =>
-              navegar(
-                `/chamadas/nova?turma=${turma.id}${
-                  materia_atual_id ? `&materia=${materia_atual_id}` : ""
-                }`,
-              )
+            onClick={abrirNovaChamada}
+            disabled={
+              adicionando || linhas.length === 0 || !materia_atual_id
             }
+            aria-expanded={adicionando}
           >
             Nova chamada
           </Button>
@@ -302,6 +543,16 @@ export function MatrizChamadaPage() {
             onChange={(valor) => {
               const proximos = new URLSearchParams(parametros);
               proximos.set("materia", valor);
+              if (adicionando) {
+                proximos.delete("nova");
+                setAdicionando(false);
+                setErroNova("");
+                setNovaData("");
+                setNovoConteudo("");
+                setNovaObservacao("");
+                setNovosEstados({});
+                criarChamada.reset();
+              }
               setParametros(proximos, { replace: true });
             }}
             itens={materias.map((materia) => ({
@@ -412,7 +663,7 @@ export function MatrizChamadaPage() {
             }
           />
         </Card>
-      ) : !houveChamada ? (
+      ) : !houveChamada && !adicionando ? (
         <Card>
           <EmptyState
             icon={<Icon name="calendar" size={22} />}
@@ -421,17 +672,11 @@ export function MatrizChamadaPage() {
                 ? `Nenhuma chamada em ${materiaAtual.nome}`
                 : "Nenhuma chamada registrada"
             }
-            description="Abra a primeira chamada desta turma."
+            description="Abra a nova chamada na própria matriz para lançar a primeira aula desta turma."
             action={
               <Button
                 iconLeft={<Icon name="calendar" />}
-                onClick={() =>
-                  navegar(
-                    `/chamadas/nova?turma=${turma.id}${
-                      materia_atual_id ? `&materia=${materia_atual_id}` : ""
-                    }`,
-                  )
-                }
+                onClick={abrirNovaChamada}
               >
                 Abrir primeira chamada
               </Button>
@@ -466,7 +711,7 @@ export function MatrizChamadaPage() {
           <AttendanceMatrix
             chamadas={chamadas}
             linhas={linhas}
-            carregando={salvarPresenca.isPending}
+            carregando={salvarPresenca.isPending || criarChamada.isPending}
             permitirCliqueNasCelulas={false}
             onMudarEstado={(alunoId, chamadaId, estado, reposicaoPendente) =>
               salvarPresenca.mutate({
@@ -475,6 +720,39 @@ export function MatrizChamadaPage() {
                 estado,
                 reposicaoPendente,
               })
+            }
+            novaChamada={
+              adicionando
+                ? {
+                    cabecalho: cabecalhoNova,
+                    celula: (linha: LinhaMatriz) => {
+                      const registro = novosEstados[linha.aluno.id];
+                      return (
+                        <AttendanceCheckbox
+                          estado={registro?.estado ?? "ausente"}
+                          alunoNome={linha.aluno.nome}
+                          data={
+                            novaData
+                              ? `${formatarData(novaData)} (nova chamada)`
+                              : "nova chamada"
+                          }
+                          reposicaoPendente={
+                            registro?.reposicaoPendente ?? false
+                          }
+                          disabled={criarChamada.isPending}
+                          permitirClique
+                          onChange={(novo, pendente) =>
+                            mudarEstadoNovo(
+                              linha.aluno.id,
+                              novo,
+                              pendente,
+                            )
+                          }
+                        />
+                      );
+                    },
+                  }
+                : undefined
             }
             acoesColuna={(chamada) => (
               <div className={styles.acoesColuna}>

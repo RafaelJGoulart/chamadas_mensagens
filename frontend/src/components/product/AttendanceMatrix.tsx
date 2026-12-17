@@ -26,6 +26,14 @@ export interface AttendanceMatrixProps {
    * `false` (chamadas já lançadas) restringe a alteração ao botão direito.
    */
   permitirCliqueNasCelulas?: boolean;
+  /**
+   * Coluna extra destacada no final da tabela, usada para lançar uma nova
+   * chamada na própria matriz sem sair da tela.
+   */
+  novaChamada?: {
+    cabecalho: ReactNode;
+    celula: (linha: LinhaMatriz) => ReactNode;
+  };
 }
 
 function formatarData(iso: string): string {
@@ -51,8 +59,12 @@ export function AttendanceMatrix({
   onMudarEstado,
   carregando = false,
   permitirCliqueNasCelulas = true,
+  novaChamada,
 }: AttendanceMatrixProps) {
-  if (!carregando && (chamadas.length === 0 || linhas.length === 0)) {
+  if (
+    !carregando &&
+    (linhas.length === 0 || (chamadas.length === 0 && !novaChamada))
+  ) {
     return null;
   }
 
@@ -92,6 +104,11 @@ export function AttendanceMatrix({
             <th scope="col" className={styles.centro}>
               Freq. total
             </th>
+            {novaChamada ? (
+              <th scope="col" className={styles.colunaNova}>
+                {novaChamada.cabecalho}
+              </th>
+            ) : null}
           </tr>
         </thead>
 
@@ -164,6 +181,12 @@ export function AttendanceMatrix({
                   </span>
                 )}
               </td>
+
+              {novaChamada ? (
+                <td className={`${styles.celulaNova} ${styles.celula}`}>
+                  {novaChamada.celula(linha)}
+                </td>
+              ) : null}
             </tr>
           ))}
         </tbody>
