@@ -1,0 +1,228 @@
+@startuml modelo-banco-dados
+' ============================================================
+' Sistema de Chamadas - Modelo de dados (SQLite)
+' Arquivo unico: data/sistema.db
+' Gerado a partir dos models SQLAlchemy em app/models e das
+' migracoes idempotentes executadas no startup (app/app.py).
+' Legenda: * = NOT NULL | PK = chave primaria | FK = chave estrangeira
+'          UK = restricao UNIQUE | IX = indice
+' ============================================================
+
+title Sistema de Chamadas - Modelo de Dados (SQLite)
+
+hide circle
+hide methods
+skinparam linetype ortho
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName sans-serif
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #475569
+  HeaderBackgroundColor #E2E8F0
+  FontColor #0F172A
+}
+skinparam note {
+  BackgroundColor #FFF7E6
+  BorderColor #D97706
+  FontColor #78350F
+}
+
+' ------------------------------------------------------------
+' Cadastro academico
+' ------------------------------------------------------------
+
+entity "cursos" as cursos {
+  * id : INTEGER <<PK>>
+  --
+  * nome : VARCHAR(120) <<UK>>
+  descricao : TEXT
+}
+
+entity "turmas" as turmas {
+  * id : INTEGER <<PK>>
+  --
+  * curso_id : INTEGER <<FK>>
+  * nome : VARCHAR(120)
+  * dia_semana : VARCHAR(10)
+  horario_inicio : TIME
+  horario_fim : TIME
+  * ativa : BOOLEAN = true
+}
+
+entity "materias" as materias {
+  * id : INTEGER <<PK>>
+  --
+  * curso_id : INTEGER <<FK>>
+  * nome : VARCHAR(120)
+}
+
+entity "alunos" as alunos {
+  * id : INTEGER <<PK>>
+  --
+  * nome : VARCHAR(160)
+  telefone : VARCHAR(30)
+  celular : VARCHAR(30)
+  comercial : VARCHAR(30)
+  responsavel : VARCHAR(160)
+  * data_matricula : DATE
+  * status : VARCHAR(10) = 'ativo'
+  * flag_coordenacao : BOOLEAN = false
+}
+
+entity "matriculas" as matriculas {
+  * id : INTEGER <<PK>>
+  --
+  * aluno_id : INTEGER <<FK>>
+  * turma_id : INTEGER <<FK>>
+  * data_inicio : DATE
+  data_fim : DATE
+  * ativa : BOOLEAN = true
+}
+
+' ------------------------------------------------------------
+' Chamada e frequencia
+' ------------------------------------------------------------
+
+entity "chamadas" as chamadas {
+  * id : INTEGER <<PK>>
+  --
+  * turma_id : INTEGER <<FK>>
+  materia_id : INTEGER <<FK>>
+  * data : DATE <<IX>>
+  conteudo : TEXT
+  observacao : TEXT
+}
+
+entity "presencas" as presencas {
+  * id : INTEGER <<PK>>
+  --
+  * chamada_id : INTEGER <<FK>>
+  * aluno_id : INTEGER <<FK>>
+  * estado : VARCHAR(10)
+  observacao : TEXT
+}
+
+' ------------------------------------------------------------
+' Contato e historico de mensagens
+' ------------------------------------------------------------
+
+entity "contatos" as contatos {
+  * id : INTEGER <<PK>>
+  --
+  * aluno_id : INTEGER <<FK>>
+  * data : DATE
+  tipo : VARCHAR(50)
+  descricao : TEXT
+}
+
+entity "mensagens_enviadas" as mensagens_enviadas {
+  * id : INTEGER <<PK>>
+  --
+  aluno_id : INTEGER <<FK>> <<IX>>
+  * aluno_nome : VARCHAR(160)
+  turma : VARCHAR(255)
+  * telefone : VARCHAR(60)
+  rotulo_contato : VARCHAR(80)
+  situacao : VARCHAR(30)
+  * mensagem : TEXT
+  chave_evento : VARCHAR(80) <<UK>>
+  * data_envio : DATETIME
+}
+
+' ------------------------------------------------------------
+' Relacionamentos
+' ------------------------------------------------------------
+
+cursos ||--o{ turmas : "1:N\ncurso_id"
+cursos ||--o{ materias : "1:N\ncurso_id"
+
+turmas ||--o{ matriculas : "1:N\nturma_id"
+alunos ||--o{ matriculas : "1:N\naluno_id"
+
+turmas ||--o{ chamadas : "1:N\nturma_id"
+materias |o--o{ chamadas : "0..1:N\nmateria_id"
+
+chamadas ||--o{ presencas : "1:N\nchamada_id"
+alunos ||--o{ presencas : "1:N\naluno_id"
+
+alunos ||--o{ contatos : "1:N\naluno_id"
+alunos |o--o{ mensagens_enviadas : "0..1:N\naluno_id\nON DELETE SET NULL"
+
+' ------------------------------------------------------------
+' Restricoes e observacoes
+' ------------------------------------------------------------
+
+note right of turmas
+  CHECK ck_turma_dia_semana:
+  dia_semana IN ('segunda','terca','quarta',
+  'quinta','sexta','sabado','domingo')
+end note
+
+note right of alunos
+  CHECK ck_aluno_status:
+  status IN ('ativo','inativo')
+
+  Em bancos antigos pode existir a coluna
+  legada telefone_responsavel, que nao faz
+  parte do modelo atual. No startup o valor
+  e copiado para celular quando vazio.
+end note
+
+note right of materias
+  UK uq_materia_curso_nome:
+  (curso_id, nome)
+end note
+
+note bottom of matriculas
+  Um aluno pode ter varias matriculas
+  (inclusive encerradas) em turmas diferentes.
+end note
+
+note bottom of chamadas
+  Modelo atual:
+  UK uq_chamada_turma_data_materia
+  (turma_id, data, materia_id)
+  IX ix_chamadas_data (data)
+
+  materia_id e opcional no banco; no startup
+  chamadas antigas sao associadas a materia
+  "Neutra" do curso.
+end note
+
+note bottom of presencas
+  UK uq_presenca_chamada_aluno:
+  (chamada_id, aluno_id)
+  CHECK ck_presenca_estado:
+  estado IN ('ausente','frequente','reposicao')
+end note
+
+note bottom of contatos
+  Tabela de contatos existente no banco.
+  Sem uso pela interface atual (a tela de
+  Contato usa mensagens_enviadas).
+end note
+
+note right of mensagens_enviadas
+  Snapshot do envio: guarda nome, turma,
+  telefone, rotulo, situacao e o texto
+  efetivamente enviado. Por isso o historico
+  continua integro se o aluno, a turma ou os
+  modelos de mensagem forem alterados depois.
+
+  chave_evento (UK) = idempotencia do envio:
+  o mesmo evento nao gera linha duplicada.
+
+  aluno_id e opcional e usa ON DELETE SET NULL:
+  excluir o aluno ou reimportar a planilha nao
+  apaga o historico.
+end note
+
+note as N_BANCO
+  Banco unico SQLite em data/sistema.db.
+  Tabelas criadas por db.create_all() no startup,
+  com migracoes idempotentes para bancos antigos
+  e backfill de presencas ausentes.
+end note
+
+@enduml
