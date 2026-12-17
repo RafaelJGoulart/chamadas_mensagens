@@ -58,7 +58,8 @@ SistemaChamadas/
 │   ├── config.py            → caminhos relativos (data/, backups/, logs/)
 │   ├── extensions.py        → db = SQLAlchemy()
 │   ├── models/              → Curso, Turma, Aluno (3 fones), Matricula,
-│   │                          Chamada, Presenca, Contato, Materia
+│   │                          Chamada, Presenca, Contato, Materia,
+│   │                          MensagemEnviada
 │   ├── api/                 → API JSON: alunos, cursos, matérias, turmas,
 │   │                          matrículas, chamadas, relatórios, importação,
 │   │                          saúde/CSRF/opções
@@ -132,6 +133,11 @@ ignorada em bancos existentes. Migração idempotente no startup copia
 - **Presenca**: `UniqueConstraint(chamada_id, aluno_id)`, estados
   `ausente`/`frequente`/`reposicao`; cascade delete-orphan via Chamada.
 - **Contato**: existe, sem UI (decisão da spec).
+- **MensagemEnviada** (`mensagens_enviadas`): histórico dos envios de
+  contato. Guarda snapshot de aluno, turma, telefone, situação, mensagem
+  efetivamente enviada, data/hora e `chave_evento` única (idempotência).
+  Não é apagado ao excluir aluno nem na importação (só perde o vínculo
+  `aluno_id`). Criada automaticamente por `db.create_all()` no startup.
 
 ---
 
@@ -179,6 +185,9 @@ Prefixo `/api`. Escritas exigem `X-CSRF-Token` (ou campo `csrf_token`).
 | GET | `/api/relatorios/frequencia?turma_id=` | frequência por turma |
 | GET | `/api/relatorios/mensal?ano=&mes=` | resumo mensal por turma |
 | GET | `/api/relatorios/baixa-frequencia?ano=&mes=` | alunos abaixo de 50% |
+| GET | `/api/relatorios/contato?ano=&mes=` | alunos com faltas consecutivas e situação |
+| POST | `/api/relatorios/mensagens-enviadas` | registra um envio (idempotente por `chave_evento`) |
+| GET | `/api/relatorios/mensagens-enviadas/excel` | histórico de envios em `.xlsx` |
 | GET | `/api/relatorios/alunos-ausentes?limite=` | alunos com mais ausências |
 | GET | `/api/relatorios/pdf?ano=&mes=` | relatório mensal em PDF |
 | POST | `/api/importacao` | importa os dois `.xlsx` e substitui os dados |
@@ -211,10 +220,16 @@ frequência = (frequente + reposicao) / total   ·   >= 50% = frequente
 
 ## 7. Contato (`/contato`)
 
-Alunos ativos, sem flag de coordenação, com frequência abaixo de 50% no mês.
-Cada linha mostra aluno, turmas, frequência, faltas e situação. O botão
-**Mensagem** abre o modal com a prévia do texto e um link `wa.me` por telefone
-válido (aluno e responsável). Sem número, a linha não oferece o botão.
+Alunos ativos, sem flag de coordenação, separados em três áreas pela
+quantidade de faltas consecutivas no fim do histórico até o mês selecionado:
+**Uma falta consecutiva**, **Duas faltas consecutivas** e **Faltas frequentes**
+(3 ou mais). Cada área mostra título, quantidade de alunos, tabela própria
+(nome, responsável, turmas, contato, frequência e faltas seguidas) e estado
+vazio informativo. O botão **Mensagem** abre o modal com o texto da situação
+editável e um link `wa.me` por telefone válido (aluno e responsável). Ao
+clicar no telefone, o envio é registrado em `mensagens_enviadas` com a versão
+final do texto e chave idempotente (sem duplicar o mesmo clique). Sem número,
+a linha não oferece o botão.
 
 ---
 
@@ -224,7 +239,11 @@ válido (aluno e responsável). Sem número, a linha não oferece o botão.
 - Filtro de mês/ano;
 - Botão **Baixar PDF do mês** (`GET /api/relatorios/pdf`), com resumo geral,
   meta de presença (todos exceto coordenação), casos de coordenação e
-  detalhamento por turma. Fontes Lato embutidas; não depende de internet.
+  detalhamento por turma. Fontes Lato embutidas; não depende de internet;
+- Botão **Relatório de mensagens enviadas**
+  (`GET /api/relatorios/mensagens-enviadas/excel`), em Excel com as colunas
+  Data do envio, Nome do aluno, Turma, Contato utilizado e Mensagem enviada,
+  formatado para impressão (paisagem, cabeçalho repetido, ajuste de largura).
 
 ---
 
@@ -299,4 +318,4 @@ No Windows, use `npm.cmd`/`npx.cmd` (o `npm.ps1` é bloqueado).
 - Trabalhar em etapas pequenas e testáveis; informar arquivos, como testar e
   próximos passos.
 - Tarefas adiadas de propósito (não implementar sem autorização): regras de
-  aprovação/reprovação/limite de faltas, UI de `contatos` e histórico individual.
+  aprovação/reprovação/limite de faltas e UI de `contatos`.

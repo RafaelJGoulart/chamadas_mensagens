@@ -39,7 +39,7 @@ http://127.0.0.1:5000
 
 | 🗓️ **Chamada em três estados** | 📊 **Frequência sem conta de cabeça** | 💬 **Contato com texto pronto** |
 |:--|:--|:--|
-| Frequente, ausente e reposição. Um clique alterna; o botão direito escolhe direto o estado. | Painel, relatórios e totais por aluno recalculados na hora, sempre com uma casa decimal. | A lista de baixa frequência abre o WhatsApp com a mensagem do mês já escrita. |
+| Frequente, ausente e reposição. Um clique alterna; o botão direito escolhe direto o estado. | Painel, relatórios e totais por aluno recalculados na hora, sempre com uma casa decimal. | A lista de contatos separa uma, duas e três ou mais faltas consecutivas e abre o WhatsApp com a mensagem da situação. |
 | 🧩 **Matriz por matéria** | 📄 **PDF do mês** | 🔌 **100% offline** |
 | Nomes fixos à esquerda, datas no topo, aula transferível entre matérias. | Resumo geral, meta de presença, coordenação e detalhamento por turma. | Sem CDN, sem fonte externa e sem API de terceiros. Roda de um pendrive. |
 
@@ -85,15 +85,20 @@ As duas últimas colunas mostram a sinalização de **coordenação** e a
 ### Relatórios
 
 Frequência por turma, situação das turmas, alunos com mais ausências e alunos
-abaixo de 50% — com filtro de mês/ano e exportação do mês em **PDF**.
+abaixo de 50% — com filtro de mês/ano e exportação do mês em **PDF**. Também
+exporta o **relatório de mensagens enviadas** em Excel (`.xlsx`), com data,
+aluno, turma, contato utilizado e mensagem efetivamente enviada.
 
 ![Relatórios do mês](docs/img/relatorios.png)
 
 ### Contato
 
-Somente alunos **ativos**, **sem flag de coordenação** e com frequência
-**abaixo de 50% no mês**. O botão de mensagem monta o texto com nome, mês,
-presenças, faltas e sugestão de reposição.
+Somente alunos **ativos** e **sem flag de coordenação**, separados em três
+áreas independentes pela quantidade de faltas consecutivas: **uma falta**,
+**duas faltas** e **faltas frequentes** (3 ou mais). O botão de mensagem monta
+o texto da situação com nome, mês, presenças, faltas e sugestão de reposição,
+permite ajustar antes do envio e registra o contato no histórico quando o
+WhatsApp é aberto.
 
 ![Baixa frequência no mês](docs/img/contato.png)
 
@@ -197,6 +202,8 @@ frequência = (frequente + reposição) / total de presenças
 
 - Um aluno é **frequente no mês** com **50% ou mais** (50% exato conta como
   frequente);
+- Na tela de contato, as faltas consecutivas são a sequência de `ausente` no
+  fim do histórico cronológico do aluno até o mês selecionado;
 - Reposição só existe **depois** da chamada lançada — no lançamento, todas as
   presenças nascem ausentes;
 - Percentuais sempre com no máximo **1 casa decimal**;
@@ -219,7 +226,8 @@ negócio.
 | Matrículas | `GET/POST /api/matriculas` · `GET/PATCH/DELETE /api/matriculas/<id>` |
 | Chamadas | `GET/POST /api/chamadas` · `GET /api/chamadas/turma/<id>?materia=` |
 | Presenças | `PATCH /api/chamadas/<id>/presenca/<aluno_id>` · `PATCH /api/chamadas/<id>/materia/<materia_id>` |
-| Relatórios | `GET /api/relatorios/mensal` · `baixa-frequencia` · `alunos-ausentes` · `pdf` |
+| Relatórios | `GET /api/relatorios/mensal` · `baixa-frequencia` · `contato` · `alunos-ausentes` · `pdf` |
+| Mensagens enviadas | `POST /api/relatorios/mensagens-enviadas` · `GET /api/relatorios/mensagens-enviadas/excel` |
 | Importação | `POST /api/importacao` |
 
 ---
