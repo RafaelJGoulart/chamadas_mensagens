@@ -6,7 +6,7 @@ from flask import Blueprint, jsonify, request
 from api.serializers import aluno_json
 from api.validacao_json import FormJSON
 from extensions import db
-from models import STATUS_ALUNO, Aluno
+from models import STATUS_ALUNO, Aluno, MensagemEnviada
 from services.alunos import matricular_em_turma
 from services.validacao import normalizar_busca, validar_aluno
 
@@ -145,6 +145,10 @@ def excluir(aluno_id):
         return jsonify({"erro": "Aluno não encontrado."}), 404
 
     nome = aluno.nome
+    # O histórico de mensagens é preservado sem o vínculo com o aluno.
+    MensagemEnviada.query.filter_by(aluno_id=aluno.id).update(
+        {MensagemEnviada.aluno_id: None}
+    )
     db.session.delete(aluno)
     db.session.commit()
     return jsonify({"mensagem": f"Aluno '{nome}' removido."})

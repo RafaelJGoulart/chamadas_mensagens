@@ -12,6 +12,7 @@ from models.presenca import (
     REPOSICAO,
 )
 from models.contato import Contato
+from models.mensagem_enviada import MensagemEnviada
 
 __all__ = [
     "Curso",
@@ -28,4 +29,5 @@ __all__ = [
     "FREQUENTE",
     "REPOSICAO",
     "Contato",
+    "MensagemEnviada",
 ]

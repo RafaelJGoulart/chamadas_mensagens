@@ -4,7 +4,17 @@ from datetime import date
 from flask import Blueprint, Response, jsonify, request
 
 from models import Aluno, Turma
-from services.estatisticas import alunos_baixa_frequencia, estatisticas_mensais
+from services.estatisticas import (
+    alunos_baixa_frequencia,
+    alunos_contato_por_situacao,
+    estatisticas_mensais,
+)
+from services.mensagens_enviadas import (
+    gerar_excel_mensagens,
+    listar_mensagens_enviadas,
+    mensagem_enviada_json,
+    registrar_mensagem_enviada,
+)
 from services.pdf_relatorio import gerar_pdf
 from services.relatorio import dados_relatorio
 from services.relatorios import relatorio_alunos_ausentes, relatorio_frequencia
@@ -116,34 +126,105 @@ def mensal():
     )
 
 
+def _contato_json(item):
+    dados = {
+        "id": item["aluno"].id,
+        "nome": item["aluno"].nome,
+        "responsavel": item["aluno"].responsavel,
+        "percentual": item["percentual"],
+        "total": item["total"],
+        "presentes": item["presentes"],
+        "faltas": item["faltas"],
+        "turmas": item["turmas"],
+        "nivel": item["nivel"],
+        "nivel_rotulo": item["nivel_rotulo"],
+        "nivel_badge": item["nivel_badge"],
+        "telefone": item["telefone"],
+        "telefone_rotulo": item["telefone_rotulo"],
+        "telefones_aluno": item["telefones_aluno"],
+        "telefones_responsavel": item["telefones_responsavel"],
+        "wa_link": item["wa_link"],
+        "mensagem": item["mensagem"],
+    }
+    if "situacao" in item:
+        dados["situacao"] = item["situacao"]
+        dados["situacao_rotulo"] = item["situacao_rotulo"]
+        dados["faltas_consecutivas"] = item["faltas_consecutivas"]
+    return dados
+
+
 @relatorios_api.route("/relatorios/baixa-frequencia")
 def baixa_frequencia():
     ano, mes = _ano_mes_padrao()
     limite = request.args.get("limite", default=50.0, type=float)
     itens = alunos_baixa_frequencia(ano, mes, limite)
-    alunos = [
+    return jsonify(
         {
-            "id": item["aluno"].id,
-            "nome": item["aluno"].nome,
-            "responsavel": item["aluno"].responsavel,
-            "percentual": item["percentual"],
-            "total": item["total"],
-            "presentes": item["presentes"],
-            "faltas": item["faltas"],
-            "turmas": item["turmas"],
-            "nivel": item["nivel"],
-            "nivel_rotulo": item["nivel_rotulo"],
-            "nivel_badge": item["nivel_badge"],
-            "telefone": item["telefone"],
-            "telefone_rotulo": item["telefone_rotulo"],
-            "telefones_aluno": item["telefones_aluno"],
-            "telefones_responsavel": item["telefones_responsavel"],
-            "wa_link": item["wa_link"],
-            "mensagem": item["mensagem"],
+            "ano": ano,
+            "mes": mes,
+            "alunos": [_contato_json(item) for item in itens],
         }
-        for item in itens
-    ]
-    return jsonify({"ano": ano, "mes": mes, "alunos": alunos})
+    )
+
+
+@relatorios_api.route("/relatorios/contato")
+def contato():
+    """Alunos agrupados pela situação de faltas consecutivas no mês."""
+    ano, mes = _ano_mes_padrao()
+    itens = alunos_contato_por_situacao(ano, mes)
+    return jsonify(
+        {
+            "ano": ano,
+            "mes": mes,
+            "alunos": [_contato_json(item) for item in itens],
+        }
+    )
+
+
+@relatorios_api.route("/relatorios/mensagens-enviadas", methods=["POST"])
+def registrar_mensagem():
+    corpo = request.get_json(silent=True) or {}
+    try:
+        registro, criado = registrar_mensagem_enviada(
+            aluno_id=corpo.get("aluno_id"),
+            telefone=corpo.get("telefone"),
+            mensagem=corpo.get("mensagem"),
+            situacao=corpo.get("situacao"),
+            rotulo_contato=corpo.get("rotulo_contato"),
+            chave_evento=corpo.get("chave_evento"),
+        )
+    except ValueError as erro:
+        return jsonify({"erro": str(erro)}), 400
+    return (
+        jsonify(
+            {
+                "registro": mensagem_enviada_json(registro),
+                "duplicado": not criado,
+                "mensagem": (
+                    "Envio registrado no histórico."
+                    if criado
+                    else "Envio já registrado anteriormente."
+                ),
+            }
+        ),
+        201 if criado else 200,
+    )
+
+
+@relatorios_api.route("/relatorios/mensagens-enviadas/excel")
+def mensagens_enviadas_excel():
+    """Relatório de mensagens enviadas em .xlsx."""
+    registros = listar_mensagens_enviadas()
+    conteudo = gerar_excel_mensagens(registros)
+    nome = f"relatorio_mensagens_enviadas_{date.today().isoformat()}.xlsx"
+    return Response(
+        conteudo,
+        mimetype=(
+            "application/vnd.openxmlformats-officedocument."
+            "spreadsheetml.sheet"
+        ),
+        headers={"Content-Disposition": f'attachment; filename="{nome}"'},
+    )
 
 
 @relatorios_api.route("/relatorios/pdf")

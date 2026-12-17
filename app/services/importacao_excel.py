@@ -26,6 +26,7 @@ from models import (
     Curso,
     Materia,
     Matricula,
+    MensagemEnviada,
     Presenca,
     Turma,
 )
@@ -170,6 +171,11 @@ def importar(caminho_cadastro, caminho_chamadas):
         db.session.query(Chamada).delete()
         db.session.query(Materia).delete()
         db.session.query(Contato).delete()
+        # O histórico de mensagens é preservado: só solta a referência ao
+        # aluno (os dados do envio já ficam gravados como snapshot).
+        db.session.query(MensagemEnviada).update(
+            {MensagemEnviada.aluno_id: None}
+        )
         db.session.query(Aluno).delete()
         db.session.query(Turma).delete()
         db.session.query(Curso).delete()

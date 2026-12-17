@@ -37,6 +37,7 @@ from models import (
     Chamada,
     Presenca,
     Contato,
+    MensagemEnviada,
     DIAS_SEMANA,
     STATUS_ALUNO,
     AUSENTE,
@@ -594,6 +595,7 @@ class GerenciadorDadosTeste:
                 db.session.query(Chamada).delete()
                 db.session.query(Matricula).delete()
                 db.session.query(Contato).delete()
+                db.session.query(MensagemEnviada).delete()
                 db.session.query(Aluno).delete()
                 db.session.query(Turma).delete()
                 db.session.query(Curso).delete()
@@ -654,6 +656,7 @@ class GerenciadorDadosTeste:
                 db.session.query(Chamada).delete()
                 db.session.query(Matricula).delete()
                 db.session.query(Contato).delete()
+                db.session.query(MensagemEnviada).delete()
                 db.session.query(Aluno).delete()
                 db.session.query(Turma).delete()
                 db.session.query(Curso).delete()
