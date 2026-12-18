@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Design system · Chamada &amp; Mensagens</title>
+<title>Design system · Prisma</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -56,7 +56,7 @@ code{font:500 .8125rem ui-monospace,Menlo,Consolas,monospace;background:var(--su
 /* ========== LAYOUT DA DOCUMENTAÇÃO ========== */
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding:var(--s3) var(--s5);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
 .brand{display:flex;align-items:center;gap:var(--s3);font-weight:650}
-.logo{width:28px;height:28px;border-radius:8px;background:var(--brand);display:grid;place-items:center;color:var(--on-brand);font-weight:700;font-size:.9rem}
+.logo{width:28px;height:28px;display:block;flex:none}
 .top nav{display:flex;gap:var(--s4);font-size:.875rem;overflow-x:auto}
 .top nav a{color:var(--text-2);text-decoration:none;white-space:nowrap}
 .top nav a:hover{color:var(--text)}
@@ -191,7 +191,7 @@ section{margin-top:72px}
 <body>
 
 <header class="top">
-  <div class="brand"><span class="logo">C</span> Chamada design system</div>
+  <div class="brand"><img class="logo" src="img/marca.svg" width="28" height="28" alt="" /> Prisma design system</div>
   <nav aria-label="Seções">
     <a href="#cores">Cores</a><a href="#tipografia">Tipografia</a><a href="#botoes">Botões</a>
     <a href="#formularios">Formulários</a><a href="#feedback">Feedback</a><a href="#produto">Produto</a>

@@ -1,7 +1,7 @@
 @echo off
 setlocal
 
-title Sistema de Chamadas
+title Prisma
 
 set "SISTEMA_DIR=%~dp0"
 set "PENDRIVE_DIR=%SISTEMA_DIR%.."
@@ -59,7 +59,7 @@ rem Garante que "from config import ..." funcione em qualquer Python portatil
 set "PYTHONPATH=%SISTEMA_DIR%app"
 
 echo.
-echo Iniciando o Sistema de Chamadas...
+echo Iniciando o Prisma...
 echo Servidor: http://127.0.0.1:5000
 echo Para encerrar: pressione CTRL+C nesta janela.
 echo.

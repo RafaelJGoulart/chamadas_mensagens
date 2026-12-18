@@ -1,7 +1,7 @@
 @echo off
 setlocal
 
-title Sistema de Chamadas - Desenvolvimento
+title Prisma - Desenvolvimento
 
 cd /d "%~dp0"
 

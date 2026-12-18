@@ -1,5 +1,3 @@
-import { useId } from "react";
-
 export interface LogoProps {
   /** Lado do quadrado, em pixels. */
   size?: number;
@@ -7,43 +5,27 @@ export interface LogoProps {
 }
 
 /**
- * Marca do sistema.
+ * Marca do Prisma.
  *
- * A arte é a mesma de `public/favicon.svg` (bloco azul com prancheta e check),
- * desenhada inline para ficar nítida em qualquer tamanho e acompanhar o tema
- * sem depender de uma requisição extra. Se o favicon mudar, replique aqui.
+ * O símbolo é o mesmo de `public/logo-prisma.svg` e do favicon, desenhado
+ * inline para ficar nítido em qualquer tamanho e acompanhar a cor do tema
+ * sem depender de uma requisição extra.
  */
 export function Logo({ size = 28, className }: LogoProps) {
-  // useId evita ids duplicados quando a marca aparece mais de uma vez.
-  const gradiente = `logo-${useId().replace(/:/g, "")}`;
-
   return (
     <svg
       className={className}
       width={size}
       height={size}
-      viewBox="0 0 32 32"
+      viewBox="0 0 512 512"
       role="presentation"
       focusable="false"
     >
-      <defs>
-        <linearGradient id={gradiente} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#60a5fa" />
-          <stop offset="1" stopColor="#2563eb" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="8" fill={`url(#${gradiente})`} />
-      <g
-        transform="translate(5.5 5.5) scale(0.875)"
-        fill="none"
-        stroke="#f8fbff"
-        strokeWidth={2.4}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <polyline points="9 11 12 14 22 4" />
-        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-      </g>
+      <path
+        fill="currentColor"
+        fillRule="evenodd"
+        d="M256 16 C272 16 284 24 294 38 L485 317 C498 336 499 359 486 377 C481 384 474 389 465 394 L276 491 C263 498 249 498 236 491 L45 389 C27 380 16 364 16 345 C16 335 19 325 26 316 L218 38 C228 24 240 16 256 16 Z M236 67 C238 67 240 69 240 72 L240 447 C240 452 235 455 230 452 L56 360 C45 354 43 344 50 334 L231 70 C232 68 234 67 236 67 Z"
+      />
     </svg>
   );
 }

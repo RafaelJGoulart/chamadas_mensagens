@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#fundo)"/><g transform="translate(5.5 5.5) scale(0.875)" fill="none" stroke="#f8fbff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <style>
+    path { fill: #2563eb; }
+    @media (prefers-color-scheme: dark) { path { fill: #6b9bff; } }
+  </style>
+  <path fill="#2563eb" fill-rule="evenodd" d="M256 16 C272 16 284 24 294 38 L485 317 C498 336 499 359 486 377 C481 384 474 389 465 394 L276 491 C263 498 249 498 236 491 L45 389 C27 380 16 364 16 345 C16 335 19 325 26 316 L218 38 C228 24 240 16 256 16 Z M236 67 C238 67 240 69 240 72 L240 447 C240 452 235 455 230 452 L56 360 C45 354 43 344 50 334 L231 70 C232 68 234 67 236 67 Z"/>
+</svg>

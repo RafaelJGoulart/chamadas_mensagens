@@ -61,12 +61,12 @@ export function AppShell() {
           to="/"
           end
           className={styles.marca}
-          title="Sistema de chamadas"
-          aria-label="Sistema de chamadas — início"
+          title="Prisma"
+          aria-label="Prisma — início"
         >
           <Logo size={34} className={styles.logo} />
           <span className={styles.marcaTexto}>
-            <strong className={styles.nome}>Sistema de chamadas</strong>
+            <strong className={styles.nome}>Prisma</strong>
             <span className={styles.subtitulo}>Frequência e contato</span>
           </span>
         </NavLink>
@@ -136,7 +136,7 @@ export function AppShell() {
           <Outlet />
         </main>
         <footer className={styles.rodape}>
-          <span>Sistema de chamadas · versão {VERSAO}</span>
+          <span>Prisma · versão {VERSAO}</span>
           <span>Flask + API JSON · React</span>
         </footer>
       </div>

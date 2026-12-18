@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Importa os arquivos de exportação (planilhas de cadastro e de chamadas)
-para o banco do Sistema de Chamadas, substituindo todos os dados atuais.
+para o banco do Prisma, substituindo todos os dados atuais.
 
 Uso:
     python importar_excel.py

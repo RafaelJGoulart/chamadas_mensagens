@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/img/marca.svg" width="76" alt="Marca do Sistema de Chamadas" />
+<img src="docs/img/marca.svg" width="76" alt="Marca do Prisma" />
 
-# Sistema de Chamadas
+# Prisma
 
 **Chamada, frequência e contato com alunos — local, offline e sem login.**
 
@@ -14,7 +14,7 @@
 [![SQLite](https://img.shields.io/badge/SQLite-003b57?style=flat-square&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 ![Offline](https://img.shields.io/badge/100%25-offline-16a34a?style=flat-square)
 
-<a href="docs/img/painel.png"><img src="docs/img/hero.png" width="100%" alt="Painel do Sistema de Chamadas aberto no navegador, com indicadores do mês, gráfico de frequência por turma e rosca de situação dos alunos" /></a>
+<a href="docs/img/painel.png"><img src="docs/img/hero.png" width="100%" alt="Painel do Prisma aberto no navegador, com indicadores do mês, gráfico de frequência por turma e rosca de situação dos alunos" /></a>
 
 <sub>Interface real em 1440 × 900 · banco fictício usado apenas na documentação</sub>
 
@@ -24,7 +24,7 @@
 
 ## Sobre o projeto
 
-O **Sistema de Chamadas** foi feito para o dia a dia de quem dá aula: lançar
+O **Prisma** foi feito para o dia a dia de quem dá aula: lançar
 presenças, acompanhar a frequência de cada turma e entrar em contato com quem
 está faltando — tudo em um único programa, **sem nuvem, sem login e sem
 internet**.
@@ -440,6 +440,6 @@ O histórico completo está em [CHANGELOG.md](CHANGELOG.md).
 
 <div align="center">
 
-**Sistema de Chamadas** · feito para rodar offline, direto do pendrive.
+**Prisma** · feito para rodar offline, direto do pendrive.
 
 </div>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-Copia de seguranca / restauracao do banco (SQLite) — Sistema de Chamadas
+Copia de seguranca / restauracao do banco (SQLite) — Prisma
 
 Exporta todo o banco (schema + dados) para um arquivo .sql na pasta seed/
 e permite recriar o banco a partir desse arquivo.

@@ -1,7 +1,7 @@
 @echo off
 setlocal
 
-title Sistema de Chamadas - Backup
+title Prisma - Backup
 
 set "SISTEMA_DIR=%~dp0"
 

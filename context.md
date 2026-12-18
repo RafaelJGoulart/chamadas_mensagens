@@ -1,4 +1,4 @@
-# Contexto do Projeto — Sistema de Chamadas
+# Contexto do Projeto — Prisma
 
 Este arquivo resume o estado atual do projeto para que outro chat/agente
 continue trabalhando sem precisar explorar o código do zero.

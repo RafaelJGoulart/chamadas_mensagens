@@ -1,6 +1,6 @@
 # Changelog
 
-Todas as mudanças relevantes do Sistema de Chamadas.
+Todas as mudanças relevantes do Prisma.
 O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [2.2.0] — 2026-12-17

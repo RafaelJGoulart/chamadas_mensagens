@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 """
-Gerenciador de Dados de Teste — Sistema de Chamadas
+Gerenciador de Dados de Teste — Prisma
 
 Ferramenta independente para popular o banco com dados fictícios,
 resetar o banco para estado vazio e exibir resumo dos dados atuais.

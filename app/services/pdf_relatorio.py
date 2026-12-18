@@ -319,7 +319,7 @@ def _rodape(canvas, documento):
     canvas.drawString(
         12 * mm,
         9 * mm,
-        "Sistema de Chamadas · Relatório de Frequência",
+        "Prisma · Relatório de Frequência",
     )
     canvas.setFont("Lato-Bold", 8)
     canvas.drawRightString(
@@ -342,7 +342,7 @@ def gerar_pdf(dados):
         topMargin=14 * mm,
         bottomMargin=16 * mm,
         title=f"Relatório de Frequência — {dados['mes_nome']}/{dados['ano']}",
-        author="Sistema de Chamadas",
+        author="Prisma",
     )
 
     agora = datetime.now()
