@@ -7,7 +7,7 @@ Ferramenta independente para popular o banco com dados fictícios,
 resetar o banco para estado vazio e exibir resumo dos dados atuais.
 
 Uso:
-    python gerenciar_dados_teste.py
+    python infrastructure/scripts/gerenciar_dados_teste.py
 """
 
 import sys
@@ -18,15 +18,15 @@ from datetime import date, timedelta
 from typing import Optional, List, Dict, Any
 
 # Adiciona o diretório raiz ao path para importar app
-ROOT_DIR = Path(__file__).resolve().parent
-APP_DIR = ROOT_DIR / "app"
+ROOT_DIR = Path(__file__).resolve().parents[2]
+APP_DIR = ROOT_DIR / "backend"
 sys.path.insert(0, str(ROOT_DIR))
 sys.path.insert(0, str(APP_DIR))
 
-# Muda para o diretório app para que imports relativos funcionem
+# Muda para o diretório backend para que imports relativos funcionem
 os.chdir(APP_DIR)
 
-from config import Config, DATA_DIR, BACKUPS_DIR
+from config import Config, BACKUPS_DIR, DATABASE_PATH
 from extensions import db
 import models  # noqa: F401
 from models import (
@@ -55,7 +55,7 @@ class GerenciadorDadosTeste:
 
     def __init__(self):
         self.app = self._criar_app()
-        self.db_path = DATA_DIR / "sistema.db"
+        self.db_path = DATABASE_PATH
         self.backups_dir = BACKUPS_DIR
 
     def _criar_app(self) -> Flask:

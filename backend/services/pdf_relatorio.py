@@ -1,7 +1,7 @@
 """Geração do relatório mensal de frequência em PDF (reportlab).
 
 Fontes: Lato (SIL Open Font License 1.1 — uso comercial livre), baixadas em
-app/static/fonts/ (Lato-Regular.ttf, Lato-Bold.ttf, Lato-Black.ttf) e
+backend/static/fonts/ (Lato-Regular.ttf, Lato-Bold.ttf, Lato-Black.ttf) e
 embutidas no próprio PDF.
 """
 from datetime import datetime

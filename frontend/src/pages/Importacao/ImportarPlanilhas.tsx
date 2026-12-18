@@ -7,7 +7,7 @@ import { Field } from "../../components/form/Field";
 import { Card } from "../../components/layout/Card";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { useToast } from "../../hooks/useToast";
-import { api, ApiError } from "../../lib/api";
+import { api, ApiError } from "../../services/api";
 import styles from "./Importacao.module.css";
 
 interface ResultadoImportacao {

@@ -2,8 +2,9 @@
 ' ============================================================
 ' Prisma - Modelo de dados (SQLite)
 ' Arquivo unico: data/sistema.db
-' Gerado a partir dos models SQLAlchemy em app/models e das
-' migracoes idempotentes executadas no startup (app/app.py).
+' Gerado a partir dos models SQLAlchemy em backend/models e das
+' migracoes idempotentes executadas no startup (backend/migrations.py).
+' Evolucao multiusuario planejada (nao implementada): ver ARCHITECTURE.md.
 ' Legenda: * = NOT NULL | PK = chave primaria | FK = chave estrangeira
 '          UK = restricao UNIQUE | IX = indice
 ' ============================================================

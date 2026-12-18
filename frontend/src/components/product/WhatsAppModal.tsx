@@ -7,7 +7,7 @@ import { Field } from "../form/Field";
 import { Textarea } from "../form/Textarea";
 import { Modal } from "../layout/Modal";
 import { useToast } from "../../hooks/useToast";
-import { api } from "../../lib/api";
+import { api } from "../../services/api";
 
 export interface TelefoneContato {
   rotulo: string;

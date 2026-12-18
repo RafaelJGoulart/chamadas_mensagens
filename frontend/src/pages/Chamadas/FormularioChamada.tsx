@@ -8,7 +8,7 @@ import { Field } from "../../components/form/Field";
 import { Select } from "../../components/form/Select";
 import { Card } from "../../components/layout/Card";
 import { PageHeader } from "../../components/layout/PageHeader";
-import { api } from "../../lib/api";
+import { api } from "../../services/api";
 import type { MateriaResumo, TurmaOpcao } from "../../types/models";
 import styles from "./Chamadas.module.css";
 

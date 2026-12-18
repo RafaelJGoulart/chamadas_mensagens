@@ -367,15 +367,63 @@ def nivel_faltas(faltas):
     return ("urgente", "Urgente", "badge-erro")
 
 
+_TEXTO_UMA_FALTA = (
+    "Olá! Tudo bem? 😊\n\n"
+    "Me chamo Rafael, sou professor de Informática da Microcamp.\n\n"
+    "Percebemos que o(a) {nome} não esteve presente na última aula e "
+    "gostaria de saber se está tudo bem com vocês!\n\n"
+    "Qualquer coisa, estou à disposição. Um abraço!"
+)
+
+_TEXTO_DUAS_FALTAS = (
+    "Olá! Tudo bem? 😊\n\n"
+    "Me chamo Rafael, sou professor de Informática da Microcamp.\n\n"
+    "Notamos que o(a) {nome} não conseguiu comparecer às últimas aulas. "
+    "Gostaria de saber se está tudo bem!\n\n"
+    "Aproveito para perguntar se podemos combinar uma reposição para que "
+    "ele(a) não fique com o conteúdo atrasado.\n\n"
+    "Fico à disposição!"
+)
+
+_TEXTO_FALTAS_FREQUENTES = (
+    "Olá! Tudo bem? 😊\n\n"
+    "Me chamo Rafael, sou professor de Informática da Microcamp.\n\n"
+    "Percebemos que o(a) {nome} está ausente há algumas aulas e "
+    "gostaríamos de saber se está tudo bem com vocês!\n\n"
+    "Queremos ajudar para que ele(a) não perca o ritmo das aulas. "
+    "Podemos combinar um horário para realizar as reposições?\n\n"
+    "Aguardo seu retorno. Um abraço!"
+)
+
+_TEXTOS_POR_SITUACAO = {
+    SITUACAO_UMA_FALTA: _TEXTO_UMA_FALTA,
+    SITUACAO_DUAS_FALTAS: _TEXTO_DUAS_FALTAS,
+    SITUACAO_FALTAS_FREQUENTES: _TEXTO_FALTAS_FREQUENTES,
+}
+
+
+def _adaptar_texto_para_aluno(texto, situacao):
+    """Aplica apenas as trocas de pronome da adaptação para contato direto."""
+    if situacao == SITUACAO_UMA_FALTA:
+        return texto.replace(
+            "está tudo bem com vocês!", "está tudo bem com você?"
+        )
+    if situacao == SITUACAO_DUAS_FALTAS:
+        return texto.replace("está tudo bem!", "está tudo bem com você!")
+    return texto.replace(
+        "está tudo bem com vocês!", "está tudo bem com você!"
+    )
+
+
 def mensagem_whatsapp(nome, percentual, total, presentes, mes_nome, ano,
                        responsavel=None, faltas=None, situacao=None,
                        faltas_consecutivas=None):
-    """Mensagem pronta por faixa de faltas (humanizada, com reposição).
+    """Mensagem pronta por situação de faltas ou por faixa de faltas.
 
-    Com responsável, fala com ele sobre o aluno; sem, fala com o aluno.
-    Mantém todos os dados (mês/ano, %, presenças/total, faltas).
-    Quando ``situacao`` é informada (faltas consecutivas), usa o texto
-    correspondente à situação.
+    Quando ``situacao`` é informada (faltas consecutivas), usa os textos
+    padrão de acompanhamento de faltas. Sem responsável cadastrado, adapta
+    apenas os pronomes para contato direto com o aluno. Sem ``situacao``,
+    mantém a mensagem por faixa de faltas do mês (baixa frequência).
     """
     if faltas is None:
         faltas = total - presentes
@@ -385,65 +433,10 @@ def mensagem_whatsapp(nome, percentual, total, presentes, mes_nome, ano,
     chave = nivel_faltas(faltas)[0]
 
     if situacao in ROTULOS_SITUACAO:
-        seguidas = (
-            faltas_consecutivas
-            if faltas_consecutivas is not None
-            else faltas
-        )
-        seguidas_txt = (
-            "1 falta seguida" if seguidas == 1
-            else f"{seguidas} faltas seguidas"
-        )
-        if responsavel:
-            if situacao == SITUACAO_UMA_FALTA:
-                return (
-                    f"Olá! Aqui é do curso de Informática. Sentimos falta "
-                    f"de {nome} na última aula — {base}, {seguidas_txt}. "
-                    f"Está tudo bem por aí? Se precisar, combinamos uma "
-                    f"reposição: é só responder a esta mensagem. Contamos "
-                    f"com vocês!"
-                )
-            if situacao == SITUACAO_DUAS_FALTAS:
-                return (
-                    f"Olá! Aqui é do curso de Informática. Estou "
-                    f"preocupado com a frequência de {nome} — {base}, "
-                    f"{seguidas_txt}. Para não ficar para trás no conteúdo, "
-                    f"o ideal é retomar já: a gente agenda a reposição das "
-                    f"aulas perdidas. Pode me responder aqui para "
-                    f"combinarmos? Conto com vocês!"
-                )
-            return (
-                f"Olá! Aqui é do curso de Informática e preciso falar "
-                f"sobre a frequência de {nome} — {base}, {seguidas_txt}. "
-                f"Nesse ritmo fica difícil acompanhar a turma, mas dá "
-                f"tempo de reverter: vamos agendar as reposições? Me "
-                f"responda ainda hoje para combinarmos o melhor dia. Conto "
-                f"com vocês!"
-            )
-        primeiro = (nome or "").strip().split(" ")[0] or nome
-        if situacao == SITUACAO_UMA_FALTA:
-            return (
-                f"Olá {primeiro}! Aqui é do curso de Informática. Sentimos "
-                f"sua falta na última aula — {base}, {seguidas_txt}. Está "
-                f"tudo bem? Se precisar, combinamos uma reposição: é só "
-                f"responder aqui. Conto com você!"
-            )
-        if situacao == SITUACAO_DUAS_FALTAS:
-            return (
-                f"Olá {primeiro}! Aqui é do curso de Informática. Sua "
-                f"frequência {base}, {seguidas_txt} — e isso pode te deixar "
-                f"para trás no conteúdo. Vamos retomar já? A gente agenda a "
-                f"reposição das aulas perdidas: me responda aqui para "
-                f"combinarmos. Conto com você!"
-            )
-        return (
-            f"Olá {primeiro}! Aqui é do curso de Informática e preciso "
-            f"falar sério com você sobre sua frequência: {base}, "
-            f"{seguidas_txt}. Nesse ritmo fica difícil acompanhar a turma, "
-            f"mas dá tempo de reverter — vamos agendar as reposições? Me "
-            f"responde ainda hoje para combinarmos o melhor dia. Conto com "
-            f"você!"
-        )
+        texto = _TEXTOS_POR_SITUACAO[situacao]
+        if not responsavel:
+            texto = _adaptar_texto_para_aluno(texto, situacao)
+        return texto.format(nome=(nome or "").strip())
 
     if responsavel:
         if chave == "leve":

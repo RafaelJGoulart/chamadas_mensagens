@@ -170,12 +170,15 @@ Três camadas, um processo e nenhuma dependência de rede.
 | Camada | O que faz | Onde fica |
 |:--|:--|:--|
 | **Navegador** | SPA em React com rotas no cliente, cache de consultas e gráficos | `frontend/src` |
-| **Servidor** | API JSON em `/api`, regras de frequência, PDF e importação | `app/api`, `app/services` |
+| **Servidor** | API JSON em `/api`, regras de frequência, PDF e importação | `backend/api`, `backend/services` |
 | **Dados** | Um único arquivo SQLite, criado e migrado no startup | `data/sistema.db` |
 | **Arquivos** | Backups automáticos, `.sql` portátil e PDF sob demanda | `backups/`, `seed/` |
 
 Toda escrita (POST/PATCH/DELETE) exige o cabeçalho `X-CSRF-Token`; a chave de
 sessão fica em `data/secret_key`.
+
+Para a organização detalhada das camadas, decisões internas e pontos de
+evolução multiusuário, veja [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ---
 
@@ -270,15 +273,15 @@ negócio.
 build do React).
 
 ```bat
-python -m pip install -r requirements.txt
+python -m pip install -r infrastructure\requirements.txt
 cd frontend
 npm.cmd install
 npm.cmd run build
 cd ..
-python app\app.py
+python backend\app.py
 ```
 
-Abra `http://127.0.0.1:5000`. Também funciona com `iniciar_debug.bat`.
+Abra `http://127.0.0.1:5000`. Também funciona com `infrastructure\scripts\iniciar_debug.bat`.
 
 > No Windows, use `npm.cmd` / `npx.cmd` (o `npm.ps1` é bloqueado pela política
 > de scripts). O build em `frontend/dist/` **não é versionado** e precisa ser
@@ -287,7 +290,7 @@ Abra `http://127.0.0.1:5000`. Também funciona com `iniciar_debug.bat`.
 Para desenvolver o front-end, rode o Flask e o Vite em terminais separados:
 
 ```bat
-python app\app.py
+python backend\app.py
 cd frontend
 npm.cmd run dev
 ```
@@ -303,22 +306,25 @@ E:\
 ├── Python\
 │   └── python.exe
 └── SistemaChamadas\
-    ├── app\
+    ├── backend\
     ├── frontend\dist\      ← build gerado no PC
     ├── data\
     ├── backups\
-    ├── iniciar.bat
-    ├── iniciar_debug.bat
-    ├── backup.bat
-    └── requirements.txt
+    └── infrastructure\
+        ├── requirements.txt
+        └── scripts\
+            ├── iniciar.bat
+            ├── iniciar_debug.bat
+            └── backup.bat
 ```
 
-Insira o pendrive e dê dois cliques em `iniciar.bat`: o script localiza o Python
-subindo um nível, sobe o servidor em primeiro plano e abre o navegador. A letra
-da unidade não importa.
+Insira o pendrive e dê dois cliques em `infrastructure\scripts\iniciar.bat`: o
+script localiza o Python na pasta acima da pasta do sistema, sobe o servidor em
+primeiro plano e abre o navegador. A letra da unidade não importa.
 
-> `iniciar.bat` não funciona no PC sem o Python portátil ao lado — nele, use
-> `iniciar_debug.bat`. Se o Python não for encontrado, o script avisa.
+> `infrastructure\scripts\iniciar.bat` não funciona no PC sem o Python portátil ao lado — nele, use
+> `infrastructure\scripts\iniciar_debug.bat`. Se o Python não for encontrado, o
+> script avisa.
 
 ---
 
@@ -328,16 +334,16 @@ O banco é único e fica em `data/sistema.db`. Ele é criado na primeira execuç
 e migrado sozinho ao iniciar (telefones, matérias e estrutura de chamadas).
 
 ```bat
-backup.bat
+infrastructure\scripts\backup.bat
 :: backups\sistema_AAAA-MM-DD_HHMMSS.db
 
-python seed_banco.py exportar            :: gera seed\projeto_*.sql
-python seed_banco.py restaurar seed\projeto_atual.sql
-python seed_banco.py resumo              :: contagem por tabela
+python infrastructure\scripts\seed_banco.py exportar            :: gera seed\projeto_*.sql
+python infrastructure\scripts\seed_banco.py restaurar seed\projeto_atual.sql
+python infrastructure\scripts\seed_banco.py resumo              :: contagem por tabela
 ```
 
 **Importação de planilhas** pela tela `/importacao` (ou pelo terminal com
-`python importar_excel.py`): envia o cadastro e as chamadas em `.xlsx`,
+`python infrastructure\scripts\importar_excel.py`): envia o cadastro e as chamadas em `.xlsx`,
 substitui todos os dados em um único commit e gera backup automático em
 `backups/` antes de apagar.
 
@@ -357,7 +363,7 @@ Os mesmos tokens alimentam os temas claro e escuro:
 - Tokens em `frontend/src/styles/tokens.css`; tema aplicado antes da primeira
   pintura e salvo em `localStorage` (`sistema-tema`);
 - **Figtree** self-hosted, ícones **Feather** gerados a partir de
-  `app/static/icons` (`npm.cmd run icones`);
+  `frontend/src/assets/icons` (`npm.cmd run icones`);
 - Componentes próprios e acessíveis (labels, foco visível, `aria-*`),
   responsivos;
 - Documentação navegável em `/design-system` e em `docs/design-system.html`.
@@ -373,29 +379,35 @@ Os mesmos tokens alimentam os temas claro e escuro:
 
 ```text
 SistemaChamadas/
-├── app/
-│   ├── app.py            → create_app(), API, SPA, CSRF e migrações
+├── backend/
+│   ├── app.py            → create_app(), API, SPA e CSRF
 │   ├── config.py         → caminhos relativos, banco, backups e logs
-│   ├── models/           → Curso, Turma, Aluno, Matrícula, Chamada,
-│   │                        Presença, Matéria e Contato
+│   ├── extensions.py     → SQLAlchemy
+│   ├── migrations.py     → migrações idempotentes do startup
 │   ├── api/              → rotas JSON usadas pelo React
+│   ├── models/           → Curso, Turma, Aluno, Matrícula, Chamada,
+│   │                        Presença, Matéria, Contato e MensagemEnviada
 │   ├── services/         → frequência, estatísticas, matérias, PDF,
 │   │                        importação e WhatsApp
-│   └── static/           → ícones Feather e fontes do PDF
+│   ├── security/         → proteção CSRF (base para futura autenticação)
+│   └── static/fonts/     → fontes Lato usadas no PDF
 ├── frontend/
-│   ├── src/              → páginas, componentes, hooks, estilos e tipos
+│   ├── src/              → páginas, componentes, hooks, serviços, estilos,
+│   │                        tipos e assets
+│   ├── scripts/          → gerador de ícones a partir dos SVGs
 │   └── dist/             → build servido pelo Flask (fora do Git)
-├── docs/                 → design system, migração e imagens do README
-├── data/                 → banco SQLite (fora do Git)
+├── infrastructure/
+│   ├── requirements.txt  → dependências Python
+│   └── scripts/          → iniciar.bat, iniciar_debug.bat, backup.bat,
+│                            seed_banco.py, importar_excel.py e
+│                            gerenciar_dados_teste.py
+├── docs/                 → design system, contexto, histórico, protótipos,
+│                            referências e imagens do README
+├── data/                 → banco SQLite e secret_key (fora do Git)
 ├── backups/              → cópias do banco (fora do Git)
 ├── seed/                 → exportações .sql (fora do Git)
-├── iniciar.bat           → pendrive (primeiro plano, abre o navegador)
-├── iniciar_debug.bat     → desenvolvimento no PC
-├── backup.bat            → cópia do banco
-├── gerenciar_dados_teste.py → popular/resetar/resumo do banco
-├── importar_excel.py     → importação pelo terminal
-├── seed_banco.py         → exportar/restaurar/resumo em .sql
-└── requirements.txt
+├── ARCHITECTURE.md       → camadas, decisões e preparação multiusuário
+└── CHANGELOG.md
 ```
 
 </details>
@@ -404,7 +416,7 @@ SistemaChamadas/
 
 ## ✅ Testes manuais rápidos
 
-1. Gere o build e inicie com `python app\app.py`;
+1. Gere o build e inicie com `python backend\app.py`;
 2. Crie curso, turma e alunos (com os três telefones);
 3. Em **Cursos → Editar**, confira a ordem canônica das matérias, adicione ou
    renomeie matérias e crie um curso novo (ele nasce só com a matéria
@@ -415,9 +427,9 @@ SistemaChamadas/
 6. Altere presenças na matriz, teste o botão direito, o **Mover…** e a lixeira;
 7. Confira o **Painel**, a tela **Contato** (modal de WhatsApp) e o PDF em
    **Relatórios**;
-8. Teste `backup.bat` e a importação em **Importação**.
+8. Teste `infrastructure\scripts\backup.bat` e a importação em **Importação**.
 
-Para testar sem dados reais, rode `python gerenciar_dados_teste.py` (popular,
+Para testar sem dados reais, rode `python infrastructure\scripts\gerenciar_dados_teste.py` (popular,
 resetar, resetar+popular ou resumo).
 
 ---

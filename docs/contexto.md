@@ -21,7 +21,7 @@ Tecnologias:
 - **Estilo:** CSS Modules + tokens em CSS variables (tema claro/escuro),
   fonte Figtree self-hosted e ícones Feather;
 - **Relatórios/importação:** `reportlab` (PDF com fontes Lato) e `openpyxl`
-  (planilhas), ambos no `requirements.txt`.
+  (planilhas), ambos no `infrastructure/requirements.txt`.
 
 A interface Jinja antiga foi **removida**. O Flask serve uma API JSON em
 `/api` e o build do SPA React na raiz (`/`).
@@ -53,11 +53,13 @@ versionado e precisa ser refeito a cada mudança (`npm.cmd run build`).
 
 ```
 SistemaChamadas/
-├── app/
-│   ├── app.py               → create_app(), registra a API e o SPA,
-│   │                          CSRF e migrações idempotentes no startup
-│   ├── config.py            → caminhos relativos (data/, backups/, logs/)
+├── backend/
+│   ├── app.py               → create_app(), registra API, SPA e CSRF;
+│   │                          delega as migrações para migrations.py
+│   ├── config.py            → caminhos relativos (data/, backups/, logs/),
+│   │                          banco padrão e override SISTEMA_DATABASE_PATH
 │   ├── extensions.py        → db = SQLAlchemy()
+│   ├── migrations.py        → migrações idempotentes no startup
 │   ├── models/              → Curso, Turma, Aluno (3 fones), Matricula,
 │   │                          Chamada, Presenca, Contato, Materia,
 │   │                          MensagemEnviada
@@ -67,9 +69,9 @@ SistemaChamadas/
 │   ├── services/            → regras de negócio: validação, frequência,
 │   │                          estatísticas (+WhatsApp), matérias (ordem
 │   │                          canônica), relatório + PDF, importação
-│   └── static/
-│       ├── icons/           → 26 SVGs (Feather) usados na geração dos ícones
-│       └── fonts/           → Lato TTF usadas no relatório PDF
+│   ├── security/            → proteção CSRF (csrf.py; base para futura
+│   │                          autenticação/autorização)
+│   └── static/fonts/        → Lato TTF usadas no relatório PDF
 ├── frontend/
 │   ├── src/
 │   │   ├── app/providers.tsx    → TanStack Query + Toast
@@ -81,31 +83,43 @@ SistemaChamadas/
 │   │   ├── components/product/  → SearchBar, MonthYearFilter, RowActions,
 │   │   │                          AttendanceCheckbox, AttendanceMatrix,
 │   │   │                          AttendanceForm, ProgressBar, ClassCard,
-│   │   │                          WhatsAppModal
+│   │   │                          WhatsAppModal, Grafico
 │   │   ├── hooks/               → useTheme, useApi, useTableFilter, useToast
-│   │   ├── lib/                 → api.ts (fetch + CSRF + erros), formatação
+│   │   ├── services/api.ts      → fetch + CSRF + erros da API
+│   │   ├── lib/                 → formatação e normalização
 │   │   ├── pages/               → uma pasta por domínio + Inicio/DesignSystem
 │   │   ├── styles/              → fontes, tokens e base
+│   │   ├── assets/              → fontes Figtree e SVGs de origem dos ícones
 │   │   └── types/models.ts      → tipos do domínio
-│   ├── scripts/gerar-icones.mjs → SVGs oficiais → ícones React
+│   ├── scripts/gerar-icones.mjs → SVGs em src/assets/icons → ícones React
 │   └── vite.config.ts           → base / + proxy /api para o Flask
-├── data/                    → banco SQLite (fora do Git)
+├── data/                    → banco SQLite e secret_key (fora do Git)
 ├── backups/                 → cópias do banco (fora do Git)
 ├── logs/                    → reservado para logs (fora do Git)
-├── iniciar.bat              → pendrive (1º plano, abre navegador)
-├── iniciar_debug.bat        → desenvolvimento no PC
-├── backup.bat               → cópia do banco
-├── gerenciar_dados_teste.py → popular/resetar/resumo do banco
-├── importar_excel.py        → CLI de importação (usa o mesmo serviço da tela)
-├── seed_banco.py            → exportar/restaurar/resumo do banco (.sql local)
 ├── seed/                    → cópias .sql do banco (fora do Git)
 ├── Export_*.xlsx            → planilhas de exportação (fora do Git)
-├── feather/                 → coleção original de ícones
-├── requirements.txt
-├── .gitignore               → data/, backups/, seed/*.sql, *.xlsx, logs/ e
-│                              frontend/dist/ fora do Git
-├── docs/                    → design system, plano de migração e análise
-└── README.md
+├── infrastructure/
+│   ├── requirements.txt     → dependências Python
+│   └── scripts/
+│       ├── iniciar.bat              → pendrive (1º plano, abre navegador)
+│       ├── iniciar_debug.bat        → desenvolvimento no PC
+│       ├── backup.bat               → cópia do banco
+│       ├── gerenciar_dados_teste.py → popular/resetar/resumo do banco
+│       ├── importar_excel.py        → CLI de importação (mesmo serviço da tela)
+│       └── seed_banco.py            → exportar/restaurar/resumo do banco (.sql)
+├── docs/
+│   ├── design-system.html   → documentação visual navegável
+│   ├── modelo-banco-dados.puml → diagrama PlantUML do banco
+│   ├── contexto.md          → este arquivo
+│   ├── historico/           → análise pré-React e plano de migração
+│   ├── prototipos/          → protótipo da tela de login (não integrado)
+│   ├── referencias/feather/ → coleção original de ícones (referência)
+│   └── img/                 → imagens do README
+├── ARCHITECTURE.md          → arquitetura atual e preparação multiusuário
+├── CHANGELOG.md
+├── README.md
+└── .gitignore               → data/, backups/, seed/*.sql, *.xlsx, logs/ e
+                               frontend/dist/ fora do Git
 ```
 
 ---
@@ -297,7 +311,7 @@ a linha não oferece o botão.
   matrícula ativa; não-ativos marcados como presentes na planilha entram como
   **ausentes**;
   telefones limpos (`;`/`|`), priorizando o responsável com fallback para o aluno;
-- O CLI `importar_excel.py` usa o mesmo serviço.
+- O CLI `infrastructure/scripts/importar_excel.py` usa o mesmo serviço.
 
 ---
 
@@ -311,14 +325,15 @@ a linha não oferece o botão.
   menu vira uma trilha de ícones. Diálogos (`Modal`) limitam a altura à
   viewport e rolam apenas o corpo, mantendo cabeçalho e ações visíveis;
 - Figtree self-hosted em `frontend/src/assets/fonts` (sem CDN);
-- Ícones Feather gerados de `app/static/icons` (`npm.cmd run icones`);
+- Ícones Feather gerados de `frontend/src/assets/icons` (`npm.cmd run icones`);
 - Gráficos com ApexCharts (Community, gratuito) empacotado no build local,
   sem CDN, com cores adaptadas aos temas claro/escuro;
 - Componentes próprios, acessíveis (labels, foco visível, `aria-*`), responsivos;
 - Textos da interface em português do Brasil, sentence case.
 
 Documentação visual: `docs/design-system.html`.
-Plano/status da migração: `docs/migracao-react.md`.
+Documento histórico da migração: `docs/historico/migracao-react.md`.
+Arquitetura atual e preparação multiusuário: `ARCHITECTURE.md`.
 
 ---
 
@@ -330,15 +345,15 @@ Produção local (um processo):
 cd frontend
 npm.cmd run build
 cd ..
-python app\app.py
+python backend\app.py
 ```
 
-Abra `http://127.0.0.1:5000`. Também funciona com `iniciar_debug.bat`.
+Abra `http://127.0.0.1:5000`. Também funciona com `infrastructure\scripts\iniciar_debug.bat`.
 
 Desenvolvimento do front-end (dois processos):
 
 ```bat
-python app\app.py
+python backend\app.py
 cd frontend
 npm.cmd run dev
 ```
@@ -363,3 +378,22 @@ No Windows, use `npm.cmd`/`npx.cmd` (o `npm.ps1` é bloqueado).
   próximos passos.
 - Tarefas adiadas de propósito (não implementar sem autorização): regras de
   aprovação/reprovação/limite de faltas e UI de `contatos`.
+
+---
+
+## 13. Preparação para multiusuário (somente estrutura)
+
+A versão atual continua **monousuário e sem login**. A organização foi
+preparada para evoluir sem misturar responsabilidades:
+
+- `backend/security/` isola a segurança HTTP (hoje só CSRF) das regras de
+  negócio em `backend/services/`;
+- `backend/api/` é camada fina; autorização e escopo por usuário deverão ser
+  aplicados antes de chegar aos serviços;
+- `backend/config.py` aceita `SISTEMA_DATABASE_PATH` para isolar outra base;
+- preferências de interface (tema) ficam em `localStorage`; configuração
+  global fica em `Config`/variáveis de ambiente;
+- o plano detalhado (usuários, permissões, colunas de posse, isolamento e
+  ordem de migração) está em `ARCHITECTURE.md`.
+
+Nenhuma tabela de usuário, login, cadastro ou autorização foi implementado.

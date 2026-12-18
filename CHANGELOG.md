@@ -3,6 +3,18 @@
 Todas as mudanças relevantes do Prisma.
 O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [Não lançado]
+
+### Alterado
+
+- Reorganização interna sem mudança de comportamento, interface ou dados:
+  backend em `backend/`, dependências e scripts operacionais em
+  `infrastructure/`, documentação e protótipos em `docs/` e ícones de origem
+  em `frontend/src/assets/icons/`. Novas rotas de documentação:
+  `ARCHITECTURE.md` (arquitetura e preparação multiusuário) e
+  `docs/contexto.md` (resumo técnico), com registros históricos em
+  `docs/historico/`.
+
 ## [2.2.0] — 2026-12-17
 
 ### Adicionado
@@ -73,7 +85,7 @@ O formato segue, de forma simplificada, o [Keep a Changelog](https://keepachange
 - Gráficos com ApexCharts no painel, nos relatórios e na matriz de chamadas.
 - Tema claro e escuro com preferência salva no navegador.
 - Documentação visual em `docs/design-system.html` e capturas no README.
-- Registro da migração em `docs/migracao-react.md`.
+- Registro da migração em `docs/historico/migracao-react.md`.
 
 ### Alterado
 

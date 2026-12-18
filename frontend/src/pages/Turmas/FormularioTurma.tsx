@@ -12,7 +12,7 @@ import { Card } from "../../components/layout/Card";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { useApiQuery } from "../../hooks/useApi";
 import { useToast } from "../../hooks/useToast";
-import { api, ApiError } from "../../lib/api";
+import { api, ApiError } from "../../services/api";
 import { nomeDia } from "../../lib/formatacao";
 import type { CursoOpcao, TurmaOpcao } from "../../types/models";
 import styles from "./Turmas.module.css";

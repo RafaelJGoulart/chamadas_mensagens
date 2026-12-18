@@ -10,7 +10,7 @@ import { Field } from "../../components/form/Field";
 import { Select } from "../../components/form/Select";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { useToast } from "../../hooks/useToast";
-import { api, ApiError } from "../../lib/api";
+import { api, ApiError } from "../../services/api";
 import type { Aluno, TurmaOpcao } from "../../types/models";
 import styles from "./Matriculas.module.css";
 

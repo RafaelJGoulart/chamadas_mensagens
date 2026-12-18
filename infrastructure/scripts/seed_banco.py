@@ -10,11 +10,11 @@ O arquivo .sql gerado fica APENAS local e NAO vai para o GitHub (esta
 excluido no .gitignore). Somente este script e versionado.
 
 Uso:
-    python seed_banco.py exportar                     raiz/seed/projeto_AAAA-MM-DD_HHMMSS.sql
-    python seed_banco.py exportar --sem-copia         nao grava projeto_atual.sql
-    python seed_banco.py restaurar seed/dados.sql     recria o banco (pede confirmacao)
-    python seed_banco.py restaurar seed/dados.sql --sim
-    python seed_banco.py resumo                       contagem de registros por tabela
+    python infrastructure/scripts/seed_banco.py exportar                     raiz/seed/projeto_AAAA-MM-DD_HHMMSS.sql
+    python infrastructure/scripts/seed_banco.py exportar --sem-copia         nao grava projeto_atual.sql
+    python infrastructure/scripts/seed_banco.py restaurar seed/dados.sql     recria o banco (pede confirmacao)
+    python infrastructure/scripts/seed_banco.py restaurar seed/dados.sql --sim
+    python infrastructure/scripts/seed_banco.py resumo                       contagem de registros por tabela
 """
 
 import sys
@@ -23,7 +23,7 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).resolve().parent
+ROOT_DIR = Path(__file__).resolve().parents[2]
 DB_PATH = ROOT_DIR / "data" / "sistema.db"
 SEED_DIR = ROOT_DIR / "seed"
 BACKUPS_DIR = ROOT_DIR / "backups"
@@ -167,7 +167,7 @@ def main() -> int:
         nomes = [a for a in args[1:] if not a.startswith("--")]
         if not nomes:
             print("ERRO: informe o arquivo .sql a restaurar.")
-            print("  Ex.: python seed_banco.py restaurar seed/projeto_2026-09-17_HHMMSS.sql")
+            print("  Ex.: python infrastructure\\scripts\\seed_banco.py restaurar seed/projeto_2026-09-17_HHMMSS.sql")
             return 1
         return restaurar(nomes[0], sem_confirmacao="--sim" in args)
     if comando == "resumo":

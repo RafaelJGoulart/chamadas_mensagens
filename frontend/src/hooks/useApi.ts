@@ -4,7 +4,7 @@ import {
   type QueryKey,
   type UseMutationOptions,
 } from "@tanstack/react-query";
-import { api, type OpcoesRequisicao } from "../lib/api";
+import { api, type OpcoesRequisicao } from "../services/api";
 
 /** GET tipado com cache do TanStack Query. */
 export function useApiQuery<T>(chave: QueryKey, caminho: string) {

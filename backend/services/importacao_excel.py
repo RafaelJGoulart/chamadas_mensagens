@@ -5,7 +5,7 @@ Lê a planilha de cadastro e a planilha de chamadas e SUBSTITUI todos os dados
 atuais do banco. Antes de apagar, gera um backup do banco atual em `backups/`.
 
 Usada pela tela de Importação do sistema (rota `/importacao`) e pelo script
-de linha de comando `importar_excel.py`. A função `importar()` deve ser chamada
+de linha de comando `infrastructure/scripts/importar_excel.py`. A função `importar()` deve ser chamada
 dentro de um app context (rotas Flask já oferecem; o CLI cria o app).
 """
 import re

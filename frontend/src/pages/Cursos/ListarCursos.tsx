@@ -15,7 +15,7 @@ import { SearchBar } from "../../components/product/SearchBar";
 import { useApiQuery } from "../../hooks/useApi";
 import { useTableFilter } from "../../hooks/useTableFilter";
 import { useToast } from "../../hooks/useToast";
-import { api, ApiError } from "../../lib/api";
+import { api, ApiError } from "../../services/api";
 import type { Curso } from "../../types/models";
 import styles from "./Cursos.module.css";
 

@@ -1,5 +1,9 @@
 # Migração do front-end para React
 
+> **Documento histórico.** Registra decisões e o andamento da migração para
+> React; caminhos antigos (`app/...`) foram preservados como contexto. A
+> arquitetura vigente está em [../../ARCHITECTURE.md](../../ARCHITECTURE.md).
+
 O Flask é o servidor e a fonte das regras de negócio. O React é a única
 interface: a API JSON fica em `/api` e o build do SPA é servido na raiz.
 

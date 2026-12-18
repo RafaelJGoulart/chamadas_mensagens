@@ -17,7 +17,7 @@ import { Grafico, coresDoGrafico } from "../../components/product/Grafico";
 import { useApiQuery } from "../../hooks/useApi";
 import { useTemaAtual } from "../../hooks/useTemaAtual";
 import { useToast } from "../../hooks/useToast";
-import { api, ApiError } from "../../lib/api";
+import { api, ApiError } from "../../services/api";
 import { formatarHorario, nomeDia } from "../../lib/formatacao";
 import type {
   ChamadaResumo,

@@ -1,6 +1,6 @@
 /**
  * Gera src/components/base/icones.tsx a partir dos SVGs oficiais em
- * app/static/icons (coleção Feather usada pelo sistema).
+ * src/assets/icons (coleção Feather usada pelo sistema).
  *
  * Uso: npm run icones
  */
@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
 const raizProjeto = path.resolve(aqui, "..", "..");
-const pastaOrigem = path.join(raizProjeto, "app", "static", "icons");
+const pastaOrigem = path.join(aqui, "..", "src", "assets", "icons");
 const arquivoDestino = path.join(
   aqui,
   "..",
@@ -55,7 +55,7 @@ const entradas = arquivos
   .join("\n");
 
 const conteudo = `// Arquivo gerado por scripts/gerar-icones.mjs. Não edite à mão.
-// Fonte: app/static/icons/*.svg (Feather, 24x24).
+// Fonte: src/assets/icons/*.svg (Feather, 24x24).
 import type { ReactElement } from "react";
 
 export const ICONES = {

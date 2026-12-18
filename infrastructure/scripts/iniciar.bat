@@ -3,8 +3,8 @@ setlocal
 
 title Prisma
 
-set "SISTEMA_DIR=%~dp0"
-set "PENDRIVE_DIR=%SISTEMA_DIR%.."
+for %%I in ("%~dp0..\..") do set "SISTEMA_DIR=%%~fI"
+for %%I in ("%SISTEMA_DIR%\..") do set "PENDRIVE_DIR=%%~fI"
 set "PYTHON_EXE=%PENDRIVE_DIR%\Python\python.exe"
 
 if not exist "%PYTHON_EXE%" (
@@ -20,10 +20,10 @@ if not exist "%PYTHON_EXE%" (
 
 cd /d "%SISTEMA_DIR%"
 
-if not exist "%SISTEMA_DIR%app\app.py" (
+if not exist "%SISTEMA_DIR%\backend\app.py" (
     echo.
-    echo ERRO: app\app.py nao encontrado em:
-    echo %SISTEMA_DIR%app\app.py
+    echo ERRO: backend\app.py nao encontrado em:
+    echo %SISTEMA_DIR%\backend\app.py
     echo.
     echo Copie a pasta SistemaChamadas inteira para o pendrive.
     echo.
@@ -31,9 +31,9 @@ if not exist "%SISTEMA_DIR%app\app.py" (
     exit /b 1
 )
 
-if not exist "%SISTEMA_DIR%app\config.py" (
+if not exist "%SISTEMA_DIR%\backend\config.py" (
     echo.
-    echo ERRO: copia incompleta no pendrive - falta app\config.py
+    echo ERRO: copia incompleta no pendrive - falta backend\config.py
     echo.
     echo Apague D:\SistemaChamadas e copie a pasta inteira de novo.
     echo.
@@ -41,7 +41,7 @@ if not exist "%SISTEMA_DIR%app\config.py" (
     exit /b 1
 )
 
-if not exist "%SISTEMA_DIR%frontend\dist\index.html" (
+if not exist "%SISTEMA_DIR%\frontend\dist\index.html" (
     echo.
     echo ERRO: build do React nao encontrado em frontend\dist.
     echo.
@@ -56,7 +56,7 @@ if not exist "%SISTEMA_DIR%frontend\dist\index.html" (
 )
 
 rem Garante que "from config import ..." funcione em qualquer Python portatil
-set "PYTHONPATH=%SISTEMA_DIR%app"
+set "PYTHONPATH=%SISTEMA_DIR%\backend"
 
 echo.
 echo Iniciando o Prisma...
@@ -66,7 +66,7 @@ echo.
 
 start "" powershell -NoProfile -WindowStyle Hidden -Command "Start-Sleep -Seconds 3; Start-Process 'http://127.0.0.1:5000'"
 
-"%PYTHON_EXE%" "app\app.py"
+"%PYTHON_EXE%" "%SISTEMA_DIR%\backend\app.py"
 
 echo.
 echo O sistema foi encerrado.

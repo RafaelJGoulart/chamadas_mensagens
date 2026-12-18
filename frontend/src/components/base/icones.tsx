@@ -1,5 +1,5 @@
 // Arquivo gerado por scripts/gerar-icones.mjs. Não edite à mão.
-// Fonte: app/static/icons/*.svg (Feather, 24x24).
+// Fonte: src/assets/icons/*.svg (Feather, 24x24).
 import type { ReactElement } from "react";
 
 export const ICONES = {

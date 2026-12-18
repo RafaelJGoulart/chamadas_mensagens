@@ -3,13 +3,13 @@ setlocal
 
 title Prisma - Backup
 
-set "SISTEMA_DIR=%~dp0"
+for %%I in ("%~dp0..\..") do set "SISTEMA_DIR=%%~fI"
 
-if not exist "%SISTEMA_DIR%data\sistema.db" (
+if not exist "%SISTEMA_DIR%\data\sistema.db" (
     echo.
     echo ERRO: banco de dados nao encontrado.
     echo Caminho esperado:
-    echo %SISTEMA_DIR%data\sistema.db
+    echo %SISTEMA_DIR%\data\sistema.db
     echo.
     echo Inicie o sistema pelo menos uma vez para criar o banco.
     echo.
@@ -17,13 +17,13 @@ if not exist "%SISTEMA_DIR%data\sistema.db" (
     exit /b 1
 )
 
-if not exist "%SISTEMA_DIR%backups" mkdir "%SISTEMA_DIR%backups"
+if not exist "%SISTEMA_DIR%\backups" mkdir "%SISTEMA_DIR%\backups"
 
 for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd_HHmmss"') do set "DATAHORA=%%i"
 
-set "DESTINO=%SISTEMA_DIR%backups\sistema_%DATAHORA%.db"
+set "DESTINO=%SISTEMA_DIR%\backups\sistema_%DATAHORA%.db"
 
-copy /y "%SISTEMA_DIR%data\sistema.db" "%DESTINO%" >nul
+copy /y "%SISTEMA_DIR%\data\sistema.db" "%DESTINO%" >nul
 
 if %errorlevel% neq 0 (
     echo.

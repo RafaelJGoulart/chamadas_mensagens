@@ -1,5 +1,9 @@
 # Análise da arquitetura atual
 
+> **Documento histórico (pré-migração React).** Os caminhos citados
+> (`app/...`) referem-se à estrutura antiga e foram mantidos apenas como
+> registro. A arquitetura vigente está em [../../ARCHITECTURE.md](../../ARCHITECTURE.md).
+
 Registro da leitura do código antes da migração para React. Serve de
 referência para as fases seguintes: nada aqui muda regra de negócio.
 

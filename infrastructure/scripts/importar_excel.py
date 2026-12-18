@@ -3,10 +3,10 @@
 para o banco do Prisma, substituindo todos os dados atuais.
 
 Uso:
-    python importar_excel.py
-    python importar_excel.py caminho_cadastro.xlsx caminho_chamadas.xlsx
+    python infrastructure/scripts/importar_excel.py
+    python infrastructure/scripts/importar_excel.py caminho_cadastro.xlsx caminho_chamadas.xlsx
 
-A lógica agora vive em app/services/importacao_excel.py e também está
+A lógica agora vive em backend/services/importacao_excel.py e também está
 disponível pela tela Importação do sistema (rota /importacao).
 O script apaga TODAS as tabelas (com backup prévio em backups/) e importa:
 - Um curso "Informatica" e as turmas dos export (nome = codigo da coluna Turma);
@@ -17,8 +17,8 @@ O script apaga TODAS as tabelas (com backup prévio em backups/) e importa:
 import sys
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent
-sys.path.insert(0, str(RAIZ / "app"))
+RAIZ = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(RAIZ / "backend"))
 
 from app import create_app  # noqa: E402
 from services.importacao_excel import importar  # noqa: E402

@@ -9,7 +9,7 @@ from flask import Blueprint, jsonify
 
 from models import DIAS_SEMANA, STATUS_ALUNO
 from services.estatisticas import MESES
-from services.seguranca import token_csrf
+from security.csrf import token_csrf
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 

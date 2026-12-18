@@ -15,7 +15,7 @@ import { SearchBar } from "../../components/product/SearchBar";
 import { useApiQuery } from "../../hooks/useApi";
 import { useTableFilter } from "../../hooks/useTableFilter";
 import { useToast } from "../../hooks/useToast";
-import { api, ApiError } from "../../lib/api";
+import { api, ApiError } from "../../services/api";
 import { formatarHorario, nomeDia } from "../../lib/formatacao";
 import type { TurmaOpcao } from "../../types/models";
 import styles from "./Turmas.module.css";
