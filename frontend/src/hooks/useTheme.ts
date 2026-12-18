@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type Tema = "claro" | "escuro";
 
 const CHAVE = "sistema-tema";
+const DURACAO_TRANSICAO = 400;
 
 function temaInicial(): Tema {
   const atual = document.documentElement.getAttribute("data-theme");
@@ -20,6 +21,16 @@ function temaInicial(): Tema {
  */
 export function useTheme() {
   const [tema, setTema] = useState<Tema>(temaInicial);
+  const temporizador = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (temporizador.current !== null) {
+        window.clearTimeout(temporizador.current);
+      }
+      document.documentElement.classList.remove("tema-transicao");
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", tema);
@@ -27,11 +38,22 @@ export function useTheme() {
       'meta[name="theme-color"]',
     );
     if (meta) {
-      meta.content = tema === "escuro" ? "#0b111a" : "#f6f8fb";
+      meta.content = tema === "escuro" ? "#0a0a0a" : "#f6f8fb";
     }
   }, [tema]);
 
   const alternar = useCallback(() => {
+    if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      const raiz = document.documentElement;
+      raiz.classList.add("tema-transicao");
+      if (temporizador.current !== null) {
+        window.clearTimeout(temporizador.current);
+      }
+      temporizador.current = window.setTimeout(() => {
+        raiz.classList.remove("tema-transicao");
+        temporizador.current = null;
+      }, DURACAO_TRANSICAO);
+    }
     setTema((atual) => {
       const proximo: Tema = atual === "claro" ? "escuro" : "claro";
       try {

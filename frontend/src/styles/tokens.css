@@ -69,11 +69,11 @@
 :root[data-theme="escuro"] {
   color-scheme: dark;
 
-  --bg: #0b111a;
-  --surface: #131b26;
-  --surface-2: #1a2432;
-  --border: #263241;
-  --border-strong: #36465b;
+  --bg: #0a0a0a;
+  --surface: #101010;
+  --surface-2: #171717;
+  --border: #242424;
+  --border-strong: #333333;
 
   --text: #e7eef8;
   --text-2: #a2b1c3;
@@ -96,8 +96,8 @@
   --transfer: #0d6efd;
   --transfer-soft: rgba(13, 110, 253, 0.22);
 
-  --sidebar-bg: #080e16;
-  --sidebar-border: #1b2735;
+  --sidebar-bg: #050505;
+  --sidebar-border: #1a1a1a;
   --sidebar-text: #9fb0c4;
   --sidebar-text-strong: #f1f6fd;
   --sidebar-muted: #66788d;

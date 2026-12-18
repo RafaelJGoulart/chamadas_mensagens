@@ -65,8 +65,8 @@ const PALETAS: Record<"claro" | "escuro", Paleta> = {
     neutro: "#6e7f94",
     texto: "#a2b1c3",
     textoForte: "#e7eef8",
-    grade: "#263241",
-    fundo: "#131b26",
+    grade: "#242424",
+    fundo: "#101010",
   },
 };
 
